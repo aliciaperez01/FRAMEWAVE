@@ -44,10 +44,6 @@ display: block;
 
 /* Modo claro */
 
-:root.light-mode .movie-detail {
-border: none;
-outline: none;
-}
 
 /* Línea decorativa superior */
 
@@ -622,6 +618,7 @@ color: var(--texto-principal);
 cursor: pointer;
 list-style: none;
 transition: background-color 0.25s ease-in-out;
+-webkit-tap-highlight-color: transparent;
 }
 
 .movie-map-disclosure summary::-webkit-details-marker,
@@ -639,10 +636,6 @@ background-color: rgba(113, 134, 117, 0.14);
 
 /* EVITAR EL DESTELLO AZUL DEL NAVEGADOR */
 
-.movie-map-disclosure summary,
-.movie-trailer-disclosure summary {
--webkit-tap-highlight-color: transparent;
-}
 
 /* FOCO VISIBLE PARA TECLADO */
 
@@ -688,7 +681,7 @@ grid-row: 1;
     margin: 0.75rem 0;
     color: var(--texto-secundario);
     line-height: 1.6;
-    
+    overflow: hidden;
 }
 
 #movieProductionMap {
@@ -713,6 +706,7 @@ grid-row: 1;
     margin: 0.75rem 0;
     position: relative;
     top: 8px;
+    transform: translateY(-0.4rem);
     font-family: inherit;
     font-size: 0.95rem;
     font-weight: 500;
@@ -766,21 +760,54 @@ grid-row: 1;
 
 /* TEXTO DE LOS PAÍSES */
 
-#movieDetailMapCountries {
-    grid-column: 1;
-    color: var(--texto-secundario);
-    line-height: 1.6;
-    overflow: hidden;
-}
 
 /* TÍTULO DEL TRÁILER */
 
-.movie-trailer-disclosure h3 {
-    grid-column: 2;
-    transform: translateY(-0.4rem);
-    font-family: inherit;
-    font-size: 0.95rem;
-    font-weight: 500;
-    line-height: 1.5rem;
-    color: var(--texto-principal);
+
+/* =======================================================
+09 · FICHA · LEER MÁS / LEER MENOS
+======================================================= */
+
+.movie-detail-synopsis {
+width: 100%;
+min-width: 0;
+}
+
+.movie-detail-overview.is-expanded {
+display: block;
+-webkit-line-clamp: unset;
+overflow: visible;
+}
+
+.movie-detail-trailer {
+margin-top: 8px;
+}
+
+.movie-detail-read-more {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+margin: -30px 0 20px;
+padding: 4px 0;
+border: none;
+background: transparent;
+color: var(--secundario);
+font-family: var(--fuente-texto);
+font-size: 0.82rem;
+cursor: pointer;
+transition: color 0.25s ease;
+}
+
+.movie-detail-read-more:hover {
+color: var(--oro);
+}
+
+.movie-detail-read-more:focus-visible {
+outline: 1px solid var(--oro);
+outline-offset: 4px;
+border-radius: 2px;
+}
+
+.movie-detail-read-more[hidden] {
+display: none;
 }
