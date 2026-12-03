@@ -7,6 +7,7 @@
 const CLAVE_FAVORITOS = "framewaveFavoritas";
 const CLAVE_HISTORIAL = "framewaveHistorial";
 const LIMITE_HISTORIAL = 10;
+const CLAVE_TEMA = "framewaveTema";
 
 
 /* =========================
@@ -64,4 +65,16 @@ export function guardarBusqueda(titulo) {
     );
 
     return historialActualizado;
+}
+
+/* =========================
+   TEMA
+========================= */
+
+export function guardarTema(tema) {
+    try {
+        localStorage.setItem(CLAVE_TEMA, tema);
+    } catch (error) {
+        console.error("Error al guardar el tema:", error);
+    }
 }

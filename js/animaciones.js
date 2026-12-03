@@ -1,5 +1,4 @@
-
-
+import { movimientoReducido } from "./estado.js";
 
 /* =========================
    INICIAR ANIMACIONES
@@ -137,6 +136,8 @@ export function iniciarAnimaciones() {
 
     
         genresList.addEventListener("mousemove", (event) => {
+            // Sin efecto de profundidad si se prefiere menos movimiento.
+            if (movimientoReducido()) return;
 
             const rect = genresList.getBoundingClientRect();
 
