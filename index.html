@@ -13,6 +13,16 @@
 
     <title>FrameWave</title>
 
+    <script>
+        // Aplica el tema guardado antes de pintar, para que no parpadee.
+        // La clave es la misma que CLAVE_TEMA en js/storage.js.
+        try {
+            if (localStorage.getItem("framewaveTema") === "claro") {
+                document.documentElement.classList.add("light-mode");
+            }
+        } catch (error) {}
+    </script>
+
     <link rel="stylesheet" href="./style/01style.css">
     <link rel="stylesheet" href="./style/02layout.css">
     <link rel="stylesheet" href="./style/03animaciones.css">
@@ -64,9 +74,14 @@
                 <input
                     type="search"
                     id="searchInput"
+                    list="searchHistory"
+                    autocomplete="off"
                     placeholder="Buscar..."
                     aria-label="Buscar películas"
                 >
+
+                <!-- Últimas búsquedas, sugeridas al escribir -->
+                <datalist id="searchHistory"></datalist>
             </form>
 
 

@@ -4,8 +4,16 @@
    INICIALIZAR INTERFAZ
 ========================= */
 
-import { guardarBusqueda } from "./storage.js";
-import { SELECTOR_TARJETAS, peliculasCargadas } from "./estado.js";
+import {
+    guardarBusqueda,
+    guardarTema,
+    obtenerHistorialBusquedas
+} from "./storage.js";
+import {
+    SELECTOR_TARJETAS,
+    peliculasCargadas,
+    movimientoReducido
+} from "./estado.js";
 
 export function iniciarInterfaz({
     peliculasFrameWave,
@@ -23,13 +31,23 @@ export function iniciarInterfaz({
     const themeIcon =
         document.querySelector(".theme-icon");
 
+    function pintarIconoTema(claro) {
+        if (themeIcon) {
+            themeIcon.textContent = claro ? "☀" : "◐";
+        }
+    }
+
+    // El tema guardado ya se aplicó en index.html; aquí solo el icono.
+    pintarIconoTema(
+        document.documentElement.classList.contains("light-mode")
+    );
+
     themeButton?.addEventListener("click", () => {
         const claro =
             document.documentElement.classList.toggle("light-mode");
 
-        if (themeIcon) {
-            themeIcon.textContent = claro ? "☀" : "◐";
-        }
+        pintarIconoTema(claro);
+        guardarTema(claro ? "claro" : "oscuro");
     });
 
 
@@ -83,6 +101,18 @@ export function iniciarInterfaz({
             searchStatus.textContent = texto;
         });
     }
+
+    const searchHistory =
+        document.getElementById("searchHistory");
+
+    // Las últimas búsquedas aparecen como sugerencias del buscador.
+    function pintarHistorial(historial = obtenerHistorialBusquedas()) {
+        searchHistory?.replaceChildren(
+            ...historial.map(titulo => new Option(titulo))
+        );
+    }
+
+    pintarHistorial();
 
     function cerrarBusqueda() {
         searchForm?.classList.remove("is-open");
@@ -153,7 +183,7 @@ export function iniciarInterfaz({
                     return;
                 }
 
-                guardarBusqueda(peliculaEncontrada);
+                pintarHistorial(guardarBusqueda(peliculaEncontrada));
                 searchInput.value = "";
                 cerrarBusqueda();
 
@@ -256,7 +286,7 @@ export function iniciarInterfaz({
         // El navegador ya limita el desplazamiento a los extremos.
         moviesGrid.scrollBy({
             left: distancia * direccion,
-            behavior: "smooth"
+            behavior: movimientoReducido() ? "instant" : "smooth"
         });
     }
 
