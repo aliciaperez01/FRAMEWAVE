@@ -29,6 +29,9 @@ import {
 
 let scrollAnterior = 0;
 
+// Turno de la última ficha pedida: descarta respuestas antiguas.
+let turnoFicha = 0;
+
 const movieModal =
     document.getElementById("movieDetail");
 
@@ -126,6 +129,8 @@ export async function abrirFicha(id) {
         return;
     }
 
+    const turno = ++turnoFicha;
+
     prepararCapaFicha();
 
     const movieDetailTitle =
@@ -214,6 +219,11 @@ export async function abrirFicha(id) {
         director,
         fotogramas
     } = await obtenerDetallesPelicula(id);
+
+    // Si se ha pedido otra ficha o se ha cerrado, no pintar nada.
+    if (turno !== turnoFicha || !movieModal.classList.contains("is-open")) {
+        return;
+    }
 
     if (!detalle) {
         throw new Error(
@@ -390,6 +400,8 @@ export async function abrirFicha(id) {
         }
 
     } catch (error) {
+        if (turno !== turnoFicha) return;
+
         console.error(
             "Error cargando la ficha:",
             error

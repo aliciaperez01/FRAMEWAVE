@@ -101,7 +101,9 @@ export function iniciarFiltroGeneros() {
     });
 
     document.addEventListener("keydown", event => {
-        if (event.key === "Escape") {
+        // Solo si el desplegable está abierto: así Escape en la ficha
+        // no se lleva el foco al filtro.
+        if (event.key === "Escape" && !contenedor.hidden) {
             cerrarDesplegable();
             toggle.focus();
         }

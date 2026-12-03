@@ -70,9 +70,20 @@ export async function cargarCartelera({ actualizarFiltroGenero } = {}) {
     rejilla.replaceChildren();
     peliculasCargadas.length = 0;
 
-    for (const titulo of peliculasFrameWave) {
+    // Todas las peticiones salen a la vez; se pintan en orden
+    // según van llegando, para conservar el goteo de tarjetas.
+    const peticiones = peliculasFrameWave.map(titulo =>
+        buscarPelicula(titulo).then(
+            resultado => ({ resultado }),
+            error => ({ error })
+        )
+    );
+
+    for (const [indice, titulo] of peliculasFrameWave.entries()) {
         try {
-            const resultado = await buscarPelicula(titulo);
+            const { resultado, error } = await peticiones[indice];
+
+            if (error) throw error;
 
             if (!resultado) {
                 console.warn(`No se encontró en TMDB: ${titulo}`);
