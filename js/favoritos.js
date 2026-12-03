@@ -7,6 +7,31 @@ import {
 
 let temporizadorNotificacion;
 
+
+/* =========================
+   CORAZÓN DE FAVORITA
+========================= */
+
+// Pinta el corazón de una tarjeta o de la ficha.
+// titulo: se incluye en la etiqueta (tarjetas). Sin título, etiqueta genérica (ficha).
+// marcarPulsado: añade aria-pressed (ficha).
+export function pintarFavorito(boton, esFavorita, { titulo, marcarPulsado = false } = {}) {
+    boton.textContent = esFavorita ? "♥" : "♡";
+
+    boton.classList.toggle("is-favorite", esFavorita);
+
+    if (marcarPulsado) {
+        boton.setAttribute("aria-pressed", String(esFavorita));
+    }
+
+    const etiqueta = titulo
+        ? (esFavorita ? `Quitar ${titulo} de favoritas` : `Añadir ${titulo} a favoritas`)
+        : (esFavorita ? "Quitar de favoritas" : "Añadir a favoritas");
+
+    boton.setAttribute("aria-label", etiqueta);
+}
+
+
 export function alternarFavorito(id) {
     const favoritos = obtenerFavoritos();
     const idPelicula = String(id);

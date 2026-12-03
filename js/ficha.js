@@ -6,7 +6,8 @@ import {
 
 import {
     alternarFavorito,
-    mostrarNotificacionFavoritos
+    mostrarNotificacionFavoritos,
+    pintarFavorito
 } from "./favoritos.js";
 
 import {
@@ -27,6 +28,15 @@ import {
 ========================= */
 
 let scrollAnterior = 0;
+
+// Turno de la última ficha pedida: descarta respuestas antiguas.
+let turnoFicha = 0;
+
+// Elemento que tenía el foco antes de abrir la ficha.
+let focoAnterior = null;
+
+const SELECTOR_ENFOCABLES =
+    'a[href], button:not([disabled]), summary, iframe, input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 const movieModal =
     document.getElementById("movieDetail");
@@ -74,9 +84,6 @@ function prepararCapaFicha() {
     });
 }
 
-// Preparar la capa al cargar el módulo
-prepararCapaFicha();
-
 
 /* =========================
    TRÁILER · CARGA AL DESPLEGAR
@@ -104,7 +111,7 @@ function prepararTrailer(iframe) {
     contenedor.replaceChildren();
 }
 
-trailerDisclosure?.addEventListener("toggle", () => {
+function alDesplegarTrailer() {
     if (!trailerDisclosure.open || !trailerPendiente) return;
 
     document
@@ -112,7 +119,7 @@ trailerDisclosure?.addEventListener("toggle", () => {
         ?.replaceChildren(trailerPendiente);
 
     trailerPendiente = null;
-});
+}
 
 
 
@@ -127,6 +134,8 @@ export async function abrirFicha(id) {
         );
         return;
     }
+
+    const turno = ++turnoFicha;
 
     prepararCapaFicha();
 
@@ -162,29 +171,11 @@ export async function abrirFicha(id) {
     function actualizarCorazon() {
         if (!movieDetailFavorite) return;
 
-        const favoritos = obtenerFavoritos();
+        const esFavorita = obtenerFavoritos().includes(String(id));
 
-        const esFavorita = favoritos.includes(String(id));
-
-        movieDetailFavorite.textContent =
-            esFavorita ? "♥" : "♡";
-
-        movieDetailFavorite.classList.toggle(
-            "is-favorite",
-            esFavorita
-        );
-
-        movieDetailFavorite.setAttribute(
-            "aria-pressed",
-            String(esFavorita)
-        );
-
-        movieDetailFavorite.setAttribute(
-            "aria-label",
-            esFavorita
-                ? "Quitar de favoritas"
-                : "Añadir a favoritas"
-        );
+        pintarFavorito(movieDetailFavorite, esFavorita, {
+            marcarPulsado: true
+        });
     }
 
     actualizarCorazon();
@@ -209,6 +200,7 @@ export async function abrirFicha(id) {
 
     if (!movieModal.classList.contains("is-open")) {
         scrollAnterior = window.scrollY;
+        focoAnterior = document.activeElement;
 
         document.body.style.position = "fixed";
         document.body.style.top = `-${scrollAnterior}px`;
@@ -222,6 +214,9 @@ export async function abrirFicha(id) {
 
     movieModal.setAttribute("aria-hidden", "false");
 
+    // Llevar el foco dentro de la ficha.
+    movieDetailClose?.focus({ preventScroll: true });
+
 
     /* =========================
        CARGAR INFORMACIÓN
@@ -234,6 +229,11 @@ export async function abrirFicha(id) {
         director,
         fotogramas
     } = await obtenerDetallesPelicula(id);
+
+    // Si se ha pedido otra ficha o se ha cerrado, no pintar nada.
+    if (turno !== turnoFicha || !movieModal.classList.contains("is-open")) {
+        return;
+    }
 
     if (!detalle) {
         throw new Error(
@@ -410,6 +410,8 @@ export async function abrirFicha(id) {
         }
 
     } catch (error) {
+        if (turno !== turnoFicha) return;
+
         console.error(
             "Error cargando la ficha:",
             error
@@ -466,6 +468,13 @@ function cerrarFicha() {
         requestAnimationFrame(() => {
             document.documentElement.style.scrollBehavior = "";
         });
+
+        // Devolver el foco a donde estaba al abrir.
+        if (focoAnterior?.isConnected) {
+            focoAnterior.focus({ preventScroll: true });
+        }
+
+        focoAnterior = null;
     });
 }
 
@@ -473,22 +482,52 @@ function cerrarFicha() {
 
 
 /* =========================
-   EVENTOS DE CIERRE
+   INICIAR FICHA
 ========================= */
 
-// Cerrar con la X
-movieDetailClose?.addEventListener(
-    "click",
-    cerrarFicha
-);
+export function iniciarFicha() {
+    prepararCapaFicha();
 
-// Cerrar con Escape
-document.addEventListener("keydown", (event) => {
-    if (
-        event.key === "Escape" &&
-        movieModal?.classList.contains("is-open")
-    ) {
-        cerrarFicha();
-    }
-});
+    trailerDisclosure?.addEventListener("toggle", alDesplegarTrailer);
+
+    // Cerrar con la X
+    movieDetailClose?.addEventListener(
+        "click",
+        cerrarFicha
+    );
+
+    // Cerrar con Escape
+    document.addEventListener("keydown", (event) => {
+        if (
+            event.key === "Escape" &&
+            movieModal?.classList.contains("is-open")
+        ) {
+            cerrarFicha();
+        }
+
+        // Mantener Tab dentro de la ficha abierta.
+        if (
+            event.key === "Tab" &&
+            movieModal?.classList.contains("is-open")
+        ) {
+            const enfocables = [
+                ...movieModal.querySelectorAll(SELECTOR_ENFOCABLES)
+            ].filter(elemento => elemento.getClientRects().length > 0);
+
+            if (enfocables.length === 0) return;
+
+            const primero = enfocables[0];
+            const ultimo = enfocables[enfocables.length - 1];
+            const activo = document.activeElement;
+
+            if (event.shiftKey && (activo === primero || !movieModal.contains(activo))) {
+                event.preventDefault();
+                ultimo.focus();
+            } else if (!event.shiftKey && (activo === ultimo || !movieModal.contains(activo))) {
+                event.preventDefault();
+                primero.focus();
+            }
+        }
+    });
+}
 

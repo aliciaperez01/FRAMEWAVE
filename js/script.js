@@ -5,6 +5,7 @@
 ========================= */
 
 import { guardarBusqueda } from "./storage.js";
+import { SELECTOR_TARJETAS } from "./estado.js";
 
 export function iniciarInterfaz({
     peliculasFrameWave,
@@ -74,6 +75,20 @@ export function iniciarInterfaz({
     const searchMessage =
         document.getElementById("searchMessage");
 
+    const searchStatus =
+        document.getElementById("searchStatus");
+
+    // El placeholder no se lee: se anuncia aparte.
+    function anunciarBusqueda(texto) {
+        if (!searchStatus) return;
+
+        searchStatus.textContent = "";
+
+        requestAnimationFrame(() => {
+            searchStatus.textContent = texto;
+        });
+    }
+
     if (searchInput && searchForm) {
 
         const placeholderOriginal =
@@ -125,6 +140,7 @@ export function iniciarInterfaz({
             if (!peliculaEncontrada) {
                 searchInput.value = "";
                 searchInput.placeholder = "No está :(";
+                anunciarBusqueda("No está");
 
                 searchMessage?.classList.remove("is-visible");
                 return;
@@ -137,6 +153,7 @@ export function iniciarInterfaz({
                 if (!pelicula) {
                     searchInput.value = "";
                     searchInput.placeholder = "No está :(";
+                    anunciarBusqueda("No está");
                     return;
                 }
 
@@ -165,14 +182,12 @@ export function iniciarInterfaz({
     document.addEventListener("click", (event) => {
         if (!(event.target instanceof Element)) return;
 
-        const card = event.target.closest(
-        "#rejilla .card, #favoritesGrid .card, #genreMovies .card"
-    );
+        const card = event.target.closest(SELECTOR_TARJETAS);
 
         if (!card) return;
 
         // Evita abrir la ficha al pulsar el corazón de favoritos.
-        if (event.target.closest("button")) return;
+        if (event.target.closest("button:not(.card-open)")) return;
 
         searchForm?.classList.remove("is-open");
         searchMessage?.classList.remove("is-visible");
@@ -182,28 +197,6 @@ export function iniciarInterfaz({
 
         if (id) {
             abrirFicha(id);
-        }
-    });
-
-
-    /* =========================
-       ABRIR FICHA CON EL TECLADO
-    ========================= */
-
-    document.addEventListener("keydown", (event) => {
-        if (event.key !== "Enter" && event.key !== " ") return;
-        if (!(event.target instanceof Element)) return;
-
-        const card = event.target.closest(
-        "#rejilla .card, #favoritesGrid .card, #genreMovies .card"
-    );
-
-        if (!card || event.target.closest("button")) return;
-
-        event.preventDefault();
-
-        if (card.dataset.id) {
-            abrirFicha(card.dataset.id);
         }
     });
 

@@ -1,4 +1,7 @@
 
+import { urlImagenTMDB } from "../api_services/tmdb.js";
+
+
 /* =========================
    GALERÍA DE FOTOGRAMAS
 ========================= */
@@ -104,7 +107,7 @@ export function mostrarGaleriaFotogramas(fotogramas, detalle) {
         movieDetailPoster.removeAttribute("sizes");
 
         movieDetailPoster.src =
-            `https://image.tmdb.org/t/p/${resolucion}${fotograma.file_path}`;
+            urlImagenTMDB(fotograma.file_path, resolucion);
 
         movieDetailPoster.alt =
             `Fotograma ${indiceFotograma + 1} de ${

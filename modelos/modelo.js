@@ -5,8 +5,11 @@ import {
 
 import {
     alternarFavorito,
-    mostrarNotificacionFavoritos
+    mostrarNotificacionFavoritos,
+    pintarFavorito
 } from "../js/favoritos.js";
+
+import { urlImagenTMDB } from "../api_services/tmdb.js";
 
 
 export default class Pelicula {
@@ -32,7 +35,7 @@ export default class Pelicula {
     get posterUrl() {
         if (!this.poster) return null;
 
-        return `https://image.tmdb.org/t/p/w342${this.poster}`;
+        return urlImagenTMDB(this.poster, "w342");
     }
 
     // Convierte los datos de TMDB en una instancia de Pelicula.
@@ -64,23 +67,6 @@ export default class Pelicula {
         });
     }
 
-    // Actualiza el aspecto y la accesibilidad del botón favorito.
-    static pintarFavorito(boton, titulo, esFavorita) {
-        boton.textContent = esFavorita ? "♥" : "♡";
-
-        boton.classList.toggle(
-            "is-favorite",
-            esFavorita
-        );
-
-        boton.setAttribute(
-            "aria-label",
-            esFavorita
-                ? `Quitar ${titulo} de favoritas`
-                : `Añadir ${titulo} a favoritas`
-        );
-    }
-
     // Crea la tarjeta de la película.
     toCard() {
         const card = document.createElement("article");
@@ -90,15 +76,6 @@ export default class Pelicula {
 
         // Identificadores necesarios para filtrar por género.
         card.dataset.genreIds = this.generoIds.join(",");
-
-        // Accesibilidad y navegación por teclado.
-        card.tabIndex = 0;
-        card.setAttribute("role", "button");
-
-        card.setAttribute(
-            "aria-label",
-            `Ver detalles de ${this.titulo}, ${this.anio}`
-        );
 
         // Póster.
         const img = document.createElement("img");
@@ -125,8 +102,20 @@ export default class Pelicula {
         }
 
         // Título.
+        // El título es el botón que abre la ficha (teclado y lector).
+        // Con ratón se puede pulsar en cualquier parte de la tarjeta.
         const titulo = document.createElement("h3");
-        titulo.textContent = this.titulo;
+        const abrir = document.createElement("button");
+
+        abrir.type = "button";
+        abrir.className = "card-open";
+        abrir.textContent = this.titulo;
+        abrir.setAttribute(
+            "aria-label",
+            `Ver detalles de ${this.titulo}, ${this.anio}`
+        );
+
+        titulo.append(abrir);
 
         // Botón de favoritos.
         const favorito = document.createElement("button");
@@ -134,10 +123,10 @@ export default class Pelicula {
         favorito.className = "favorite-button";
         favorito.type = "button";
 
-        Pelicula.pintarFavorito(
+        pintarFavorito(
             favorito,
-            this.titulo,
-            obtenerFavoritos().includes(String(this.id))
+            obtenerFavoritos().includes(String(this.id)),
+            { titulo: this.titulo }
         );
 
         favorito.addEventListener("click", event => {
@@ -145,20 +134,11 @@ export default class Pelicula {
 
             const esFavorita = alternarFavorito(this.id);
 
-            Pelicula.pintarFavorito(
-                favorito,
-                this.titulo,
-                esFavorita
-            );
+            pintarFavorito(favorito, esFavorita, { titulo: this.titulo });
 
-                        
             if (esFavorita) {
                 mostrarNotificacionFavoritos();
             }
-
-            window.dispatchEvent(
-                new CustomEvent("framewaveFavoritasActualizadas")
-            );
         });
 
         const fila = document.createElement("div");
