@@ -78,6 +78,43 @@ function prepararCapaFicha() {
 prepararCapaFicha();
 
 
+/* =========================
+   TRÁILER · CARGA AL DESPLEGAR
+========================= */
+
+const trailerDisclosure =
+    document.querySelector(".movie-trailer-disclosure");
+
+let trailerPendiente = null;
+
+// Guarda el iframe y lo inserta solo cuando el desplegable está abierto,
+// para no cargar YouTube en cada ficha.
+function prepararTrailer(iframe) {
+    const contenedor = document.getElementById("movieDetailTrailer");
+
+    if (!contenedor) return;
+
+    if (trailerDisclosure?.open) {
+        trailerPendiente = null;
+        contenedor.replaceChildren(iframe);
+        return;
+    }
+
+    trailerPendiente = iframe;
+    contenedor.replaceChildren();
+}
+
+trailerDisclosure?.addEventListener("toggle", () => {
+    if (!trailerDisclosure.open || !trailerPendiente) return;
+
+    document
+        .getElementById("movieDetailTrailer")
+        ?.replaceChildren(trailerPendiente);
+
+    trailerPendiente = null;
+});
+
+
 
 /* =========================
    FICHA TÉCNICA
@@ -348,8 +385,11 @@ export async function abrirFicha(id) {
                     "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 );
 
-                movieDetailTrailer.replaceChildren(iframe);
+                // El iframe solo se inserta al desplegar «Ver tráiler».
+                prepararTrailer(iframe);
             } else {
+                trailerPendiente = null;
+
                 const enlace = document.createElement("a");
 
                 enlace.href =
