@@ -475,11 +475,27 @@
    7. ACCESIBILIDAD DE TARJETAS
 ======================================== */
 
-#rejilla > .card:focus {
+/* El botón del título hereda el aspecto del h3. */
+.card-open {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
+    text-align: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+}
+
+#rejilla > .card .card-open:focus {
     outline: none;
 }
 
-#rejilla > .card:focus-visible {
+#rejilla > .card:has(.card-open:focus-visible) {
     position: relative;
     z-index: 3;
 
@@ -488,7 +504,7 @@
     border-radius: 5px;
 }
 
-#rejilla > .card:focus-visible img {
+#rejilla > .card:has(.card-open:focus-visible) img {
     box-shadow:
         0 8px 28px rgba(0, 0, 0, 0.25),
         0 0 0 1px var(--oro),

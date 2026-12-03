@@ -32,6 +32,12 @@ let scrollAnterior = 0;
 // Turno de la última ficha pedida: descarta respuestas antiguas.
 let turnoFicha = 0;
 
+// Elemento que tenía el foco antes de abrir la ficha.
+let focoAnterior = null;
+
+const SELECTOR_ENFOCABLES =
+    'a[href], button:not([disabled]), summary, iframe, input, select, textarea, [tabindex]:not([tabindex="-1"])';
+
 const movieModal =
     document.getElementById("movieDetail");
 
@@ -194,6 +200,7 @@ export async function abrirFicha(id) {
 
     if (!movieModal.classList.contains("is-open")) {
         scrollAnterior = window.scrollY;
+        focoAnterior = document.activeElement;
 
         document.body.style.position = "fixed";
         document.body.style.top = `-${scrollAnterior}px`;
@@ -206,6 +213,9 @@ export async function abrirFicha(id) {
     movieModal.classList.add("is-open");
 
     movieModal.setAttribute("aria-hidden", "false");
+
+    // Llevar el foco dentro de la ficha.
+    movieDetailClose?.focus({ preventScroll: true });
 
 
     /* =========================
@@ -458,6 +468,13 @@ function cerrarFicha() {
         requestAnimationFrame(() => {
             document.documentElement.style.scrollBehavior = "";
         });
+
+        // Devolver el foco a donde estaba al abrir.
+        if (focoAnterior?.isConnected) {
+            focoAnterior.focus({ preventScroll: true });
+        }
+
+        focoAnterior = null;
     });
 }
 
@@ -486,6 +503,30 @@ export function iniciarFicha() {
             movieModal?.classList.contains("is-open")
         ) {
             cerrarFicha();
+        }
+
+        // Mantener Tab dentro de la ficha abierta.
+        if (
+            event.key === "Tab" &&
+            movieModal?.classList.contains("is-open")
+        ) {
+            const enfocables = [
+                ...movieModal.querySelectorAll(SELECTOR_ENFOCABLES)
+            ].filter(elemento => elemento.getClientRects().length > 0);
+
+            if (enfocables.length === 0) return;
+
+            const primero = enfocables[0];
+            const ultimo = enfocables[enfocables.length - 1];
+            const activo = document.activeElement;
+
+            if (event.shiftKey && (activo === primero || !movieModal.contains(activo))) {
+                event.preventDefault();
+                ultimo.focus();
+            } else if (!event.shiftKey && (activo === ultimo || !movieModal.contains(activo))) {
+                event.preventDefault();
+                primero.focus();
+            }
         }
     });
 }
