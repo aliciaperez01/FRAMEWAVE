@@ -5,8 +5,11 @@ import {
 
 import {
     alternarFavorito,
-    mostrarNotificacionFavoritos
+    mostrarNotificacionFavoritos,
+    pintarFavorito
 } from "../js/favoritos.js";
+
+import { urlImagenTMDB } from "../api_services/tmdb.js";
 
 
 export default class Pelicula {
@@ -32,7 +35,7 @@ export default class Pelicula {
     get posterUrl() {
         if (!this.poster) return null;
 
-        return `https://image.tmdb.org/t/p/w342${this.poster}`;
+        return urlImagenTMDB(this.poster, "w342");
     }
 
     // Convierte los datos de TMDB en una instancia de Pelicula.
@@ -62,23 +65,6 @@ export default class Pelicula {
             generos: genres.map(genero => genero.name),
             generoIds
         });
-    }
-
-    // Actualiza el aspecto y la accesibilidad del botón favorito.
-    static pintarFavorito(boton, titulo, esFavorita) {
-        boton.textContent = esFavorita ? "♥" : "♡";
-
-        boton.classList.toggle(
-            "is-favorite",
-            esFavorita
-        );
-
-        boton.setAttribute(
-            "aria-label",
-            esFavorita
-                ? `Quitar ${titulo} de favoritas`
-                : `Añadir ${titulo} a favoritas`
-        );
     }
 
     // Crea la tarjeta de la película.
@@ -134,10 +120,10 @@ export default class Pelicula {
         favorito.className = "favorite-button";
         favorito.type = "button";
 
-        Pelicula.pintarFavorito(
+        pintarFavorito(
             favorito,
-            this.titulo,
-            obtenerFavoritos().includes(String(this.id))
+            obtenerFavoritos().includes(String(this.id)),
+            { titulo: this.titulo }
         );
 
         favorito.addEventListener("click", event => {
@@ -145,13 +131,8 @@ export default class Pelicula {
 
             const esFavorita = alternarFavorito(this.id);
 
-            Pelicula.pintarFavorito(
-                favorito,
-                this.titulo,
-                esFavorita
-            );
+            pintarFavorito(favorito, esFavorita, { titulo: this.titulo });
 
-                        
             if (esFavorita) {
                 mostrarNotificacionFavoritos();
             }

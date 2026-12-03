@@ -4,6 +4,17 @@ import { API_KEY } from "./api.js";
 const BASE_URL = "https://api.themoviedb.org/3";
 
 const IDIOMA_TMDB = "es-ES";
+const URL_IMAGENES = "https://image.tmdb.org/t/p";
+
+
+/* =========================
+   IMÁGENES DE TMDB
+========================= */
+
+// tamano: "w342", "w1280", "original"…
+export function urlImagenTMDB(ruta, tamano) {
+    return `${URL_IMAGENES}/${tamano}${ruta}`;
+}
 
 
 /* =========================

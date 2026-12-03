@@ -6,7 +6,8 @@ import {
 
 import {
     alternarFavorito,
-    mostrarNotificacionFavoritos
+    mostrarNotificacionFavoritos,
+    pintarFavorito
 } from "./favoritos.js";
 
 import {
@@ -74,9 +75,6 @@ function prepararCapaFicha() {
     });
 }
 
-// Preparar la capa al cargar el módulo
-prepararCapaFicha();
-
 
 /* =========================
    TRÁILER · CARGA AL DESPLEGAR
@@ -104,7 +102,7 @@ function prepararTrailer(iframe) {
     contenedor.replaceChildren();
 }
 
-trailerDisclosure?.addEventListener("toggle", () => {
+function alDesplegarTrailer() {
     if (!trailerDisclosure.open || !trailerPendiente) return;
 
     document
@@ -112,7 +110,7 @@ trailerDisclosure?.addEventListener("toggle", () => {
         ?.replaceChildren(trailerPendiente);
 
     trailerPendiente = null;
-});
+}
 
 
 
@@ -162,29 +160,11 @@ export async function abrirFicha(id) {
     function actualizarCorazon() {
         if (!movieDetailFavorite) return;
 
-        const favoritos = obtenerFavoritos();
+        const esFavorita = obtenerFavoritos().includes(String(id));
 
-        const esFavorita = favoritos.includes(String(id));
-
-        movieDetailFavorite.textContent =
-            esFavorita ? "♥" : "♡";
-
-        movieDetailFavorite.classList.toggle(
-            "is-favorite",
-            esFavorita
-        );
-
-        movieDetailFavorite.setAttribute(
-            "aria-pressed",
-            String(esFavorita)
-        );
-
-        movieDetailFavorite.setAttribute(
-            "aria-label",
-            esFavorita
-                ? "Quitar de favoritas"
-                : "Añadir a favoritas"
-        );
+        pintarFavorito(movieDetailFavorite, esFavorita, {
+            marcarPulsado: true
+        });
     }
 
     actualizarCorazon();
@@ -473,22 +453,28 @@ function cerrarFicha() {
 
 
 /* =========================
-   EVENTOS DE CIERRE
+   INICIAR FICHA
 ========================= */
 
-// Cerrar con la X
-movieDetailClose?.addEventListener(
-    "click",
-    cerrarFicha
-);
+export function iniciarFicha() {
+    prepararCapaFicha();
 
-// Cerrar con Escape
-document.addEventListener("keydown", (event) => {
-    if (
-        event.key === "Escape" &&
-        movieModal?.classList.contains("is-open")
-    ) {
-        cerrarFicha();
-    }
-});
+    trailerDisclosure?.addEventListener("toggle", alDesplegarTrailer);
+
+    // Cerrar con la X
+    movieDetailClose?.addEventListener(
+        "click",
+        cerrarFicha
+    );
+
+    // Cerrar con Escape
+    document.addEventListener("keydown", (event) => {
+        if (
+            event.key === "Escape" &&
+            movieModal?.classList.contains("is-open")
+        ) {
+            cerrarFicha();
+        }
+    });
+}
 

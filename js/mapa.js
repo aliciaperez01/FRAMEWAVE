@@ -297,10 +297,12 @@ export function mostrarMapaProduccion(paises = []) {
     }
 }
 
-document
-    .querySelector(DESPLEGABLE_MAPA)
-    ?.addEventListener("toggle", event => {
-        if (event.target.open) {
-            pintarMapa();
-        }
-    });
+export function iniciarMapa() {
+    document
+        .querySelector(DESPLEGABLE_MAPA)
+        ?.addEventListener("toggle", event => {
+            if (event.target.open) {
+                pintarMapa();
+            }
+        });
+}
