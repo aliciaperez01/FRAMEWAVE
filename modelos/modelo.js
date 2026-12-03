@@ -136,10 +136,6 @@ export default class Pelicula {
             if (esFavorita) {
                 mostrarNotificacionFavoritos();
             }
-
-            window.dispatchEvent(
-                new CustomEvent("framewaveFavoritasActualizadas")
-            );
         });
 
         const fila = document.createElement("div");
