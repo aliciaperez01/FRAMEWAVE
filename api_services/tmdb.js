@@ -3,7 +3,7 @@ import { API_KEY } from "./api.js";
 
 const BASE_URL = "https://api.themoviedb.org/3";
 
-let idiomaTMDB = "es-ES";
+const IDIOMA_TMDB = "es-ES";
 
 
 /* =========================
@@ -15,7 +15,7 @@ export async function pedirTMDB(ruta, parametros = {}) {
 
     url.search = new URLSearchParams({
         api_key: API_KEY,
-        language: idiomaTMDB,
+        language: IDIOMA_TMDB,
         ...parametros
     });
 
@@ -41,11 +41,7 @@ export async function obtenerDetallesPelicula(id) {
 
     const director = detalle.credits?.crew
         .find(persona => persona.job === "Director")?.name
-        ?? (
-            idiomaTMDB === "en"
-                ? "Director unavailable"
-                : "Director no disponible"
-        );
+        ?? "Director no disponible";
 
     return {
         detalle,

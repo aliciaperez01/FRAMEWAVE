@@ -9,11 +9,6 @@
    1. NAVEGACIÓN · ESTRUCTURA
 ======================================== */
 
-.mobile-navigation {
-    display: flex;
-    align-items: center;
-}
-
 .navigation {
     grid-area: nav;
     position: relative;

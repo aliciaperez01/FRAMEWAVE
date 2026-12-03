@@ -35,13 +35,6 @@ export default class Pelicula {
         return `https://image.tmdb.org/t/p/w342${this.poster}`;
     }
 
-    // URL del póster en mayor resolución para la ficha.
-    get posterUrlGrande() {
-        if (!this.poster) return null;
-
-        return `https://image.tmdb.org/t/p/w780${this.poster}`;
-    }
-
     // Convierte los datos de TMDB en una instancia de Pelicula.
     static desdeTMDB({
         id,

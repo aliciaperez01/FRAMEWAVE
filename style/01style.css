@@ -12,7 +12,6 @@ FRAMEWAVE · HOJA DE ESTILOS PRINCIPAL
 @import url("./05favoritas.css");
 @import url("./06generos.css");
 @import url("./07ficha.css");
-@import url("./08fotogramas.css");
 @import url("./09responsive.css");
 
 /* =======================================================
@@ -958,12 +957,6 @@ box-shadow:
 :root:not(.light-mode) .gallery-button,
 :root:not(.light-mode) .gallery-counter {
 border-color: var(--galeria-borde);
-}
-
-:root:not(.light-mode) .frames-arrow {
-box-shadow:
-0 4px 18px rgba(0, 0, 0, 0.22),
-0 0 20px var(--salvia-reflejo);
 }
 
 

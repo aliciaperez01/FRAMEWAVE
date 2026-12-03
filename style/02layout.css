@@ -49,11 +49,6 @@
     min-width: 0;
 }
 
-.mobile-navigation {
-    display: flex;
-    align-items: center;
-}
-
 /* Botones compartidos */
 .menu-button,
 .control-button {

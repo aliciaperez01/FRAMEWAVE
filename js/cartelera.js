@@ -659,10 +659,7 @@ function actualizarGraficaFavoritas() {
     graficaGenerosFavoritas.data.labels = etiquetas;
     graficaGenerosFavoritas.data.datasets[0].data = cantidades;
 
-    contenedor.style.height =
-        `${Math.max(280, etiquetas.length * 36)}px`;
-
-    graficaGenerosFavoritas.update(); 
+    graficaGenerosFavoritas.update();
 } 
 
 
