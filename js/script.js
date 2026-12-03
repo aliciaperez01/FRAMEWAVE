@@ -5,6 +5,7 @@
 ========================= */
 
 import { guardarBusqueda } from "./storage.js";
+import { SELECTOR_TARJETAS } from "./estado.js";
 
 export function iniciarInterfaz({
     peliculasFrameWave,
@@ -165,9 +166,7 @@ export function iniciarInterfaz({
     document.addEventListener("click", (event) => {
         if (!(event.target instanceof Element)) return;
 
-        const card = event.target.closest(
-        "#rejilla .card, #favoritesGrid .card, #genreMovies .card"
-    );
+        const card = event.target.closest(SELECTOR_TARJETAS);
 
         if (!card) return;
 
@@ -194,9 +193,7 @@ export function iniciarInterfaz({
         if (event.key !== "Enter" && event.key !== " ") return;
         if (!(event.target instanceof Element)) return;
 
-        const card = event.target.closest(
-        "#rejilla .card, #favoritesGrid .card, #genreMovies .card"
-    );
+        const card = event.target.closest(SELECTOR_TARJETAS);
 
         if (!card || event.target.closest("button")) return;
 
