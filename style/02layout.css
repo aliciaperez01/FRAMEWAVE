@@ -4,141 +4,6 @@
    ═══════════════════════════════════════ */
 
 
-/* =========================
-   FONDO GLOBAL · POMPAS ETÉREAS
-========================= */
-
-.page-background {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
-    pointer-events: none;
-}
-
-.page-bubble {
-    position: absolute;
-    display: block;
-    border-radius: 50%;
-    pointer-events: none;
-    background: radial-gradient(
-        circle,
-        var(--color) 0%,
-        color-mix(in srgb, var(--color) 55%, transparent) 30%,
-        transparent 72%
-    );
-    opacity: 0.42;
-    filter: blur(8px);
-    will-change: transform;
-}
-
-/* Ciruela · superior izquierda */
-.bubble-one {
-    --color: var(--c-ciruela);
-    width: 390px;
-    height: 390px;
-    top: 5%;
-    left: -8%;
-    opacity: 0.48;
-    animation: bubbleFloatOne 16s ease-in-out infinite alternate;
-}
-
-/* Malva · derecha */
-.bubble-two {
-    --color: var(--c-malva);
-    width: 320px;
-    height: 320px;
-    top: 25%;
-    right: -6%;
-    opacity: 0.38;
-    animation: bubbleFloatTwo 19s ease-in-out infinite alternate;
-}
-
-/* Oro · centro */
-.bubble-three {
-    --color: var(--c-oro);
-    width: 250px;
-    height: 250px;
-    top: 48%;
-    left: 15%;
-    opacity: 0.27;
-    animation: bubbleFloatThree 15s ease-in-out infinite alternate;
-}
-
-/* Ciruela · zona inferior derecha */
-.bubble-four {
-    --color: var(--c-ciruela);
-    width: 360px;
-    height: 360px;
-    top: 62%;
-    right: 8%;
-    opacity: 0.42;
-    animation: bubbleFloatFour 20s ease-in-out infinite alternate;
-}
-
-/* Malva · inferior izquierda */
-.bubble-five {
-    --color: var(--c-malva);
-    width: 230px;
-    height: 230px;
-    top: 78%;
-    left: 38%;
-    opacity: 0.32;
-    animation: bubbleFloatFive 17s ease-in-out infinite alternate;
-}
-
-/* Ciruela · centro de la pantalla */
-.bubble-six {
-    --color: var(--c-ciruela);
-    width: 300px;
-    height: 300px;
-    top: 38%;
-    left: 48%;
-    opacity: 0.40;
-    animation: bubbleFloatSix 18s ease-in-out infinite alternate;
-}
-
-
-/* =========================
-   MOVIMIENTO AMPLIO Y ORGÁNICO
-========================= */
-
-@keyframes bubbleFloatOne {
-    0%   { transform: translate(0, 0) scale(0.85); }
-    50%  { transform: translate(100px, 65px) scale(1.15); }
-    100% { transform: translate(45px, 145px) scale(1); }
-}
-
-@keyframes bubbleFloatTwo {
-    0%   { transform: translate(0, 0) scale(1); }
-    50%  { transform: translate(-100px, 90px) scale(0.82); }
-    100% { transform: translate(-45px, -75px) scale(1.2); }
-}
-
-@keyframes bubbleFloatThree {
-    0%   { transform: translate(0, 0) scale(0.8); }
-    50%  { transform: translate(90px, -100px) scale(1.25); }
-    100% { transform: translate(-35px, 55px) scale(0.95); }
-}
-
-@keyframes bubbleFloatFour {
-    0%   { transform: translate(0, 0) scale(1.05); }
-    50%  { transform: translate(-110px, -95px) scale(0.82); }
-    100% { transform: translate(45px, 45px) scale(1.2); }
-}
-
-@keyframes bubbleFloatFive {
-    0%   { transform: translate(0, 0) scale(0.85); }
-    50%  { transform: translate(85px, -70px) scale(1.25); }
-    100% { transform: translate(-65px, 35px) scale(0.95); }
-}
-
-@keyframes bubbleFloatSix {
-    0%   { transform: translate(-35px, 20px) scale(0.85); }
-    50%  { transform: translate(90px, -85px) scale(1.2); }
-    100% { transform: translate(-75px, 75px) scale(1.05); }
-}
-
 
 /* =========================
    HEADER
@@ -169,22 +34,6 @@
     transition: background 0.3s ease;
 }
 
-:root.light-mode .header {
-    background: linear-gradient(
-        to right,
-        rgba(243, 238, 232, 0.50) 0%,
-        rgba(243, 238, 232, 0.30) 8%,
-        rgba(243, 238, 232, 0.14) 18%,
-        rgba(243, 238, 232, 0.04) 30%,
-        transparent 40%,
-        transparent 60%,
-        rgba(243, 238, 232, 0.04) 70%,
-        rgba(243, 238, 232, 0.14) 82%,
-        rgba(243, 238, 232, 0.30) 92%,
-        rgba(243, 238, 232, 0.50) 100%
-    );
-}
-
 
 /* =========================
    NAVEGACIÓN Y CONTROLES
@@ -198,11 +47,6 @@
     align-items: center;
     flex: 0 0 auto;
     min-width: 0;
-}
-
-.mobile-navigation {
-    display: flex;
-    align-items: center;
 }
 
 /* Botones compartidos */
@@ -307,11 +151,6 @@
     transform: rotate(35deg);
 }
 
-/* Idioma */
-#languageButton {
-    font-size: 0.76rem;
-    letter-spacing: 0.12em;
-}
 
 /* Foco accesible */
 .control-button:focus-visible {
@@ -363,19 +202,6 @@
     animation: menuAppear 0.55s ease both;
 }
 
-/* Modo claro */
-:root.light-mode .menu-list {
-    background:
-        radial-gradient(
-            ellipse at 20% 15%,
-            rgba(161, 125, 154, 0.22),
-            transparent 65%
-        ),
-        rgba(243, 238, 232, 0.9);
-    box-shadow:
-        0 15px 45px rgba(73, 49, 68, 0.10),
-        0 0 35px rgba(128, 101, 143, 0.12);
-}
 
 /* Enlaces */
 .menu-list a {
@@ -464,14 +290,7 @@
     height: 140vh;
 }
 
-.hero-background {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    overflow: hidden;
-    pointer-events: none;
-    transform: translateY(calc(var(--hero-scroll, 0px) * 0.03));
-}
+
 
 /* Contenedor del texto del hero */
 .hero-description {
@@ -531,7 +350,6 @@
     width: 100%;
     max-width: 520px;
     margin: 17px auto 0;
-    margin-top: 17px;
     color: var(--hero-texto);
     font-family: var(--fuente-texto);
     font-size: clamp(0.82rem, 1vw, 0.92rem);
@@ -540,24 +358,7 @@
     letter-spacing: 0.01em;
 }
 
-.hero-shape {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(60px);
-    pointer-events: none;
-}
 
-.hero-shape-one {
-    /* Conserva las dimensiones y posición originales. */
-}
-
-.hero-shape-two {
-    /* Conserva las dimensiones y posición originales. */
-}
-
-.hero-shape-three {
-    /* Conserva las dimensiones y posición originales. */
-}
 
 
 /* =========================
@@ -673,150 +474,6 @@
 
 
 /* =========================
-   SOMBRAS DE FONDO
-========================= */
-
-.background-shape {
-    position: absolute;
-    display: block;
-    width: 32vw;
-    height: 38vw;
-    max-width: 420px;
-    max-height: 500px;
-    border-radius: 45% 55% 60% 40% / 55% 45% 55% 45%;
-    background: var(--c-ciruela);
-    opacity: 0.7;
-    filter: blur(70px);
-}
-
-.shape-one {
-    top: 10%;
-    left: 42%;
-    transform: translateX(-50%) rotate(15deg);
-    animation: organicMove 12s ease-in-out infinite alternate;
-}
-
-.shape-two {
-    width: 20vw;
-    height: 28vw;
-    max-width: 280px;
-    max-height: 360px;
-    top: 48%;
-    right: 12%;
-    border-radius: 55% 45% 60% 40% / 40% 60% 45% 55%;
-    background: var(--c-malva);
-    opacity: 0.25;
-    filter: blur(80px);
-    animation: organicMoveTwo 18s ease-in-out infinite alternate;
-}
-
-.shape-three {
-    width: 14vw;
-    height: 20vw;
-    max-width: 190px;
-    max-height: 270px;
-    top: 22%;
-    left: 18%;
-    border-radius: 50% 45% 55% 50% / 45% 55% 50% 60%;
-    background: var(--c-oro);
-    opacity: 0.45;
-    filter: blur(25px);
-    animation: organicMoveThree 14s ease-in-out infinite alternate;
-}
-
-@keyframes organicMove {
-    0% {
-        transform: translateX(-50%) rotate(15deg) scale(1);
-    }
-
-    50% {
-        transform: translateX(-46%) rotate(20deg) scale(1.08);
-    }
-
-    100% {
-        transform: translateX(-54%) rotate(10deg) scale(0.96);
-    }
-}
-
-@keyframes organicMoveTwo {
-    0% {
-        transform: translate(0, 0) rotate(-10deg) scale(1);
-    }
-
-    50% {
-        transform: translate(-4%, 3%) rotate(-4deg) scale(1.05);
-    }
-
-    100% {
-        transform: translate(3%, -3%) rotate(-14deg) scale(0.96);
-    }
-}
-
-@keyframes organicMoveThree {
-    0% {
-        transform: translate(0, 0) rotate(8deg) scale(1);
-    }
-
-    50% {
-        transform: translate(5%, -4%) rotate(14deg) scale(1.08);
-    }
-
-    100% {
-        transform: translate(-4%, 3%) rotate(4deg) scale(0.94);
-    }
-}
-
-.background-glow {
-    position: absolute;
-    display: block;
-    border-radius: 50%;
-    pointer-events: none;
-}
-
-.glow-one {
-    width: 180px;
-    height: 180px;
-    top: 18%;
-    right: 28%;
-    background: var(--c-crema);
-    opacity: 0.08;
-    filter: blur(45px);
-    animation: glowMoveOne 16s ease-in-out infinite alternate;
-}
-
-.glow-two {
-    width: 120px;
-    height: 120px;
-    bottom: 20%;
-    left: 30%;
-    background: var(--c-ciruela);
-    opacity: 0.12;
-    filter: blur(35px);
-    animation: glowMoveTwo 20s ease-in-out infinite alternate;
-}
-
-@keyframes glowMoveOne {
-    0% {
-        transform: translate(0, 0) scale(1);
-    }
-
-    100% {
-        transform: translate(-30px, 25px) scale(1.15);
-    }
-}
-
-@keyframes glowMoveTwo {
-    0% {
-        transform: translate(0, 0) scale(1);
-    }
-
-    100% {
-        transform: translate(25px, -20px) scale(0.9);
-    }
-}
-
-
-/* =========================
    LOGO FRAMEWAVE
 ========================= */
 
@@ -837,6 +494,7 @@
 }
 
 
+
 /* =========================
    LOGOTIPO COMPACTO
 ========================= */
@@ -844,7 +502,7 @@
 .framewave-compact {
     display: block;
     max-width: 100vw;
-    color: var(--texto);
+    color: #70445F;
     font-family: var(--fuente-titulo);
     font-size: clamp(2.1rem, 7.5vw, 6rem);
     font-weight: 600;
@@ -852,20 +510,43 @@
     letter-spacing: 0.025em;
     white-space: nowrap;
     font-variation-settings: var(--variacion-titulo);
+
     text-shadow:
         0 1px 1px rgba(20, 10, 25, 0.12),
         0 4px 14px rgba(20, 10, 25, 0.08);
 }
 
+/* Virgulilla · verde salvia */
 .framewave-compact span {
     display: inline-block;
-    color: inherit;
+    color: #718675;
     transform: translateY(0.08em);
 }
 
-:root.light-mode .framewave-compact {
-    color: #FFFFFF;
+/* =========================
+   MODO OSCURO
+========================= */
+
+:root:not(.light-mode) .framewave-compact {
+    color: #F0E8D8;
 }
+
+:root:not(.light-mode) .framewave-compact span {
+    color: #A87596;
+}
+
+/* =========================
+   MODO CLARO
+========================= */
+
+:root.light-mode .framewave-compact {
+    color: #70445F;
+}
+
+:root.light-mode .framewave-compact span {
+    color: #718675;
+}
+
 
 
 /* =========================
@@ -934,16 +615,16 @@
 }
 
 
-/* =========================
+
+/* ========================================
    INTRODUCCIÓN EDITORIAL · GÉNEROS
-========================= */
+======================================== */
 
 #genres .section-heading {
     max-width: 900px;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
 }
 
-/* Pequeña entradilla bajo el título */
 #genres .section-heading > p:first-of-type {
     margin-top: 18px;
     color: var(--oro);
@@ -954,66 +635,108 @@
     letter-spacing: -0.015em;
 }
 
-
-/* Texto editorial debajo de la esfera */
+/* Texto editorial */
 
 #genres .genres-description {
     width: min(100%, 760px);
-    margin: 12px auto 0;
+    margin: 0 auto;
     padding: 0;
     color: var(--texto-secundario);
     font-family: var(--fuente-texto);
-    font-size: clamp(0.92rem, 1.15vw, 1.02rem);
+    font-size: clamp(0.9rem, 1.1vw, 1rem);
     font-weight: 400;
-    line-height: 1.95;
+    line-height: 1.9;
     letter-spacing: 0.005em;
     text-align: center;
     text-wrap: pretty;
 }
 
 
-@media (min-width: 1024px) {
-    #genres .genres-description {
-        width: min(100%, 900px);
-        max-width: 900px;
-        margin: -60px auto 0 0;
-        line-height: 2;
-        text-align: left;
-    }
+/* ========================================
+   SOBRE FRAMEWAVE · REFLEXIÓN EDITORIAL
+======================================== */
+
+#about .section-heading {
+    max-width: 800px;
+    margin-bottom: 0;
 }
 
-
-/* =========================
-   SOBRE FRAMEWAVE
-========================= */
-
+/* Composición de los cuatro párrafos */
 .about-content {
-    max-width: 900px;
-    margin-top: 30px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    width: min(100%, 900px);
+    margin: 42px 0 0;
 }
 
+/* Texto principal */
 .about-text {
-    max-width: 700px;
+    max-width: 760px;
+    margin: 0;
     color: var(--texto);
-    font-size: clamp(1.15rem, 2vw, 1.5rem);
+    font-family: var(--fuente-texto);
+    font-size: clamp(1rem, 1.25vw, 1.12rem);
     font-weight: 400;
-    line-height: 1.6;
-    letter-spacing: -0.01em;
+    line-height: 1.95;
+    letter-spacing: 0.005em;
+    text-wrap: pretty;
 }
 
+/* Desarrollo de la reflexión */
+.about-text-secondary {
+    max-width: 720px;
+    margin-left: auto;
+    color: var(--texto-secundario);
+    font-size: clamp(0.94rem, 1.15vw, 1.02rem);
+    line-height: 1.95;
+}
+
+/* Palabras destacadas */
 .about-text em {
     color: var(--secundario);
     font-family: var(--fuente-titulo);
     font-style: italic;
 }
 
-.about-text-secondary {
-    max-width: 600px;
-    margin-top: 30px;
-    color: var(--texto-secundario);
-    font-size: 0.95rem;
-    line-height: 1.7;
+/* Cierre: frase protagonista */
+.about-text-closing {
+    position: relative;
+    max-width: 780px;
+    margin-top: 14px;
+    padding-top: 27px;
+    color: var(--oro);
+    font-family: var(--fuente-titulo);
+    font-size: clamp(1.4rem, 2.5vw, 2.1rem);
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.45;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
 }
+
+/* Pequeño gesto editorial */
+.about-text-closing::before {
+    content: "";
+    display: block;
+    width: 64px;
+    height: 1px;
+    margin-bottom: 22px;
+    background: linear-gradient(
+        90deg,
+        var(--oro),
+        var(--secundario),
+        transparent
+    );
+    opacity: 0.85;
+}
+
+
+
+/* ========================================
+   SOBRE FRAMEWAVE · RESPONSIVE
+======================================== */
 
 
 /* =========================
@@ -1063,10 +786,6 @@
     color: var(--texto-secundario);
 }
 
-:root.light-mode .search-form.is-open {
-    background: rgba(243, 238, 232, 0.72);
-    box-shadow: 0 8px 24px rgba(73, 49, 68, 0.07);
-}
 
 
 /* =========================
@@ -1081,95 +800,3 @@
 }
 
 
-/* =========================
-   HERO · RESPONSIVE
-========================= */
-
-@media (max-width: 600px) {
-    .hero-description {
-        top: 40vh;
-        width: 90vw;
-    }
-
-    .hero-kicker {
-        margin-bottom: 9px;
-        font-size: 0.55rem;
-        letter-spacing: 0.13em;
-    }
-
-    .hero-description h1 {
-        max-width: 100%;
-        margin: 10px auto;
-        font-size: clamp(1.4rem, 6vw, 2rem);
-        line-height: 1.15;
-        letter-spacing: -0.025em;
-    }
-
-    .hero-text {
-    max-width: 340px;
-    margin-top: 14px;
-    font-size: 0.78rem;
-    line-height: 1.65;
-}
-
-    .hero-divider {
-        width: min(230px, 65vw);
-    }
-
-    .hero-divider-main {
-        gap: 9px;
-        margin-top: 14px;
-        margin-bottom: 15px;
-    }
-
-    .hero-star {
-        width: 22px;
-        height: 22px;
-    }
-
-    .hero-star::before {
-        inset: -5px;
-    }
-
-    .hero-star::after {
-        inset: -9px;
-    }
-
-    .framewave-compact {
-        font-size: clamp(2rem, 8.5vw, 3.2rem);
-    }
-
-    .page-bubble {
-        filter: blur(12px);
-    }
-
-    .bubble-one {
-        width: 260px;
-        height: 260px;
-    }
-
-    .bubble-two {
-        width: 220px;
-        height: 220px;
-    }
-
-    .bubble-three {
-        width: 180px;
-        height: 180px;
-    }
-
-    .bubble-four {
-        width: 250px;
-        height: 250px;
-    }
-
-    .bubble-five {
-        width: 160px;
-        height: 160px;
-    }
-
-    .bubble-six {
-        width: 210px;
-        height: 210px;
-    }
-}

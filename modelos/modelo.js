@@ -1,9 +1,13 @@
 
 import {
-    obtenerFavoritos,
+    obtenerFavoritos
+} from "../js/storage.js";
+
+import {
     alternarFavorito,
     mostrarNotificacionFavoritos
 } from "../js/favoritos.js";
+
 
 export default class Pelicula {
     constructor({
@@ -29,13 +33,6 @@ export default class Pelicula {
         if (!this.poster) return null;
 
         return `https://image.tmdb.org/t/p/w342${this.poster}`;
-    }
-
-    // URL del póster en mayor resolución para la ficha.
-    get posterUrlGrande() {
-        if (!this.poster) return null;
-
-        return `https://image.tmdb.org/t/p/w780${this.poster}`;
     }
 
     // Convierte los datos de TMDB en una instancia de Pelicula.

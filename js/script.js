@@ -1,13 +1,15 @@
 
+
 /* =========================
    INICIALIZAR INTERFAZ
 ========================= */
 
+import { guardarBusqueda } from "./storage.js";
+
 export function iniciarInterfaz({
     peliculasFrameWave,
     buscarPelicula,
-    abrirFicha,
-    cambiarIdioma
+    abrirFicha
 }) {
 
     /* =========================
@@ -29,50 +31,6 @@ export function iniciarInterfaz({
         }
     });
 
-
-    /* =========================
-       IDIOMA
-    ========================= */
-
-    const languageButton =
-        document.getElementById("languageButton");
-
-    if (languageButton) {
-        const idiomaInicial =
-            document.documentElement.lang === "en" ? "en" : "es";
-
-        languageButton.textContent =
-            idiomaInicial === "es" ? "EN" : "ES";
-
-        languageButton.addEventListener("click", async () => {
-            const idiomaNuevo =
-                document.documentElement.lang === "es" ? "en" : "es";
-
-            try {
-                if (cambiarIdioma) {
-                    await cambiarIdioma(idiomaNuevo);
-                }
-
-                document.documentElement.lang = idiomaNuevo;
-
-                languageButton.textContent =
-                    idiomaNuevo === "es" ? "EN" : "ES";
-
-                languageButton.setAttribute(
-                    "aria-label",
-                    idiomaNuevo === "es"
-                        ? "Change language to English"
-                        : "Cambiar idioma a español"
-                );
-
-            } catch (error) {
-                console.error(
-                    "Error al cambiar el idioma:",
-                    error
-                );
-            }
-        });
-    }
 
 
     /* =========================
@@ -121,6 +79,15 @@ export function iniciarInterfaz({
         const placeholderOriginal =
             searchInput.placeholder;
 
+        function normalizarTitulo(titulo) {
+            return titulo
+                .trim()
+                .toLocaleLowerCase("es")
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/\s+/g, " ");
+        }
+
         searchInput.addEventListener("input", () => {
             searchInput.placeholder = placeholderOriginal;
 
@@ -146,14 +113,13 @@ export function iniciarInterfaz({
         searchForm.addEventListener("submit", async (event) => {
             event.preventDefault();
 
-            const texto =
-                searchInput.value.trim().toLowerCase();
+            const texto = normalizarTitulo(searchInput.value);
 
             if (!texto) return;
 
             const peliculaEncontrada =
                 peliculasFrameWave.find(
-                    titulo => titulo.toLowerCase() === texto
+                    titulo => normalizarTitulo(titulo) === texto
                 );
 
             if (!peliculaEncontrada) {
@@ -169,15 +135,19 @@ export function iniciarInterfaz({
                     await buscarPelicula(peliculaEncontrada);
 
                 if (!pelicula) {
+                    searchInput.value = "";
                     searchInput.placeholder = "No está :(";
                     return;
                 }
+
+                guardarBusqueda(peliculaEncontrada);
+                searchInput.value = "";
 
                 searchForm.classList.remove("is-open");
                 searchMessage?.classList.remove("is-visible");
                 searchInput.blur();
 
-                abrirFicha(pelicula.id);
+                await abrirFicha(pelicula.id);
 
             } catch (error) {
                 console.error(
@@ -187,7 +157,6 @@ export function iniciarInterfaz({
             }
         });
     }
-
 
     /* =========================
        ABRIR FICHA DESDE TARJETAS

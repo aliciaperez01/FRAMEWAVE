@@ -1,8 +1,12 @@
 
 
 import {
-    obtenerFavoritos,
-    alternarFavorito
+    obtenerFavoritos
+} from "./storage.js";
+
+import {
+    alternarFavorito,
+    mostrarNotificacionFavoritos
 } from "./favoritos.js";
 
 import {
@@ -12,6 +16,10 @@ import {
 import {
     mostrarGaleriaFotogramas
 } from "./fotogramas.js";
+
+import {
+    mostrarMapaProduccion
+} from "./mapa.js";
 
 
 /* =========================
@@ -71,124 +79,41 @@ prepararCapaFicha();
 
 
 /* =========================
-   NOTIFICACIÓN · FAVORITOS
+   TRÁILER · CARGA AL DESPLEGAR
 ========================= */
 
-function mostrarNotificacionFavoritos() {
-    let notificacion = document.getElementById(
-        "favoritosNotificacion"
-    );
+const trailerDisclosure =
+    document.querySelector(".movie-trailer-disclosure");
 
-    if (!notificacion) {
-        notificacion = document.createElement("div");
-        notificacion.id = "favoritosNotificacion";
+let trailerPendiente = null;
 
-        notificacion.setAttribute("role", "status");
-        notificacion.setAttribute("aria-live", "polite");
+// Guarda el iframe y lo inserta solo cuando el desplegable está abierto,
+// para no cargar YouTube en cada ficha.
+function prepararTrailer(iframe) {
+    const contenedor = document.getElementById("movieDetailTrailer");
 
-        document.body.appendChild(notificacion);
-    }
+    if (!contenedor) return;
 
-    notificacion.textContent = "Se ha añadido a favoritos";
-
-    // Reiniciar la animación y el temporizador
-    notificacion.classList.remove("is-visible");
-
-    clearTimeout(
-        mostrarNotificacionFavoritos.temporizador
-    );
-
-    requestAnimationFrame(() => {
-        notificacion.classList.add("is-visible");
-    });
-
-    mostrarNotificacionFavoritos.temporizador = setTimeout(() => {
-        notificacion.classList.remove("is-visible");
-    }, 2400);
-}
-
-
-/* =========================
-   FOTOGRAMA HORIZONTAL · CABECERA
-========================= */
-
-function mostrarFotogramaHorizontal(fotogramas, detalle) {
-    const contenedor = movieModal?.querySelector(
-        ".movie-detail-poster-container"
-    );
-
-    if (!contenedor) {
-        console.warn(
-            "No se encuentra el contenedor de la imagen de la ficha."
-        );
+    if (trailerDisclosure?.open) {
+        trailerPendiente = null;
+        contenedor.replaceChildren(iframe);
         return;
     }
 
-    // Buscar imágenes horizontales de TMDB
-    const imagenes = Array.isArray(fotogramas)
-        ? fotogramas
-        : [];
-
-    const fotograma = imagenes
-        .filter(imagen => {
-            const ruta = imagen.file_path;
-            const ancho = Number(imagen.width ?? 0);
-            const alto = Number(imagen.height ?? 0);
-
-            return (
-                ruta &&
-                ancho > 0 &&
-                alto > 0 &&
-                ancho / alto >= 1.5
-            );
-        })
-        .sort((a, b) => {
-            const resolucionA =
-                Number(a.width) * Number(a.height);
-
-            const resolucionB =
-                Number(b.width) * Number(b.height);
-
-            return resolucionB - resolucionA;
-        })[0];
-
-    // Priorizar el fotograma panorámico.
-    // Si no hay ninguno, utilizar el fondo de la película.
-    const ruta =
-        fotograma?.file_path ??
-        detalle.backdrop_path;
-
-    if (!ruta) {
-        console.warn(
-            "No hay un fotograma horizontal disponible para esta película."
-        );
-        return;
-    }
-
-    // Reutilizar la imagen existente o crearla si falta
-    let imagen = contenedor.querySelector(
-        ".movie-detail-poster"
-    );
-
-    if (!imagen) {
-        imagen = document.createElement("img");
-        imagen.className = "movie-detail-poster";
-        contenedor.appendChild(imagen);
-    }
-
-    // Evitar que una fuente alternativa sustituya la imagen
-    imagen.removeAttribute("srcset");
-    imagen.removeAttribute("sizes");
-
-    imagen.alt =
-        `Fotograma de ${detalle.title ?? "la película"}`;
-
-    imagen.loading = "eager";
-    imagen.decoding = "async";
-
-    imagen.src =
-        `https://image.tmdb.org/t/p/w1280${ruta}`;
+    trailerPendiente = iframe;
+    contenedor.replaceChildren();
 }
+
+trailerDisclosure?.addEventListener("toggle", () => {
+    if (!trailerDisclosure.open || !trailerPendiente) return;
+
+    document
+        .getElementById("movieDetailTrailer")
+        ?.replaceChildren(trailerPendiente);
+
+    trailerPendiente = null;
+});
+
 
 
 /* =========================
@@ -302,20 +227,23 @@ export async function abrirFicha(id) {
        CARGAR INFORMACIÓN
     ========================= */
 
-    try {
-        const {
-            detalle,
-            videos,
-            director,
-            fotogramas
-        } = await obtenerDetallesPelicula(id);
+  try {
+    const {
+        detalle,
+        videos,
+        director,
+        fotogramas
+    } = await obtenerDetallesPelicula(id);
 
-        if (!detalle) {
-            throw new Error(
-                "No se han recibido los detalles de la película."
-            );
-        }
+    if (!detalle) {
+        throw new Error(
+            "No se han recibido los detalles de la película."
+        );
+    }
 
+    mostrarMapaProduccion(
+        detalle.production_countries ?? []
+    );
 
         // La galería gestiona la imagen principal y sus controles.
 // Así evitamos que dos funciones compitan por el mismo src.
@@ -457,8 +385,11 @@ export async function abrirFicha(id) {
                     "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 );
 
-                movieDetailTrailer.replaceChildren(iframe);
+                // El iframe solo se inserta al desplegar «Ver tráiler».
+                prepararTrailer(iframe);
             } else {
+                trailerPendiente = null;
+
                 const enlace = document.createElement("a");
 
                 enlace.href =
@@ -506,6 +437,10 @@ function cerrarFicha() {
         return;
     }
 
+    // Cerrar los desplegables del mapa y del tráiler.
+    document.querySelector(".movie-map-disclosure")?.removeAttribute("open");
+    document.querySelector(".movie-trailer-disclosure")?.removeAttribute("open");
+
     const posicionGuardada = scrollAnterior;
 
     movieDetailClose?.blur();
@@ -515,14 +450,14 @@ function cerrarFicha() {
 
     movieDetailOverlay?.classList.remove("is-open");
 
-    // Restaurar los estilos originales del body
+    // Restaurar los estilos originales del body.
     document.body.style.position = "";
     document.body.style.top = "";
     document.body.style.left = "";
     document.body.style.right = "";
     document.body.style.width = "";
 
-    // Restaurar la posición de scroll
+    // Restaurar la posición de scroll.
     document.documentElement.style.scrollBehavior = "auto";
 
     requestAnimationFrame(() => {
@@ -533,6 +468,8 @@ function cerrarFicha() {
         });
     });
 }
+
+
 
 
 /* =========================

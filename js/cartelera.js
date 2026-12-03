@@ -1,10 +1,8 @@
 
+
 import Pelicula from "../modelos/modelo.js";
-import {
-    pedirTMDB,
-    establecerIdiomaTMDB
-} from "../api_services/tmdb.js";
-import { obtenerFavoritos } from "./favoritos.js";
+import { pedirTMDB } from "../api_services/tmdb.js";
+import { obtenerFavoritos } from "./storage.js";
 import { abrirFicha } from "./ficha.js";
 import { iniciarInterfaz } from "./script.js";
 import { iniciarAnimaciones } from "./animaciones.js";
@@ -15,59 +13,50 @@ import { iniciarAnimaciones } from "./animaciones.js";
    Orden cromático de carteles
 ========================= */
 
-export const peliculasFrameWave = [
+export const peliculasFrameWave = 
 
-    // 01 · AZULES, NEGROS Y NOCTURNOS
-    "Under The Skin",
-    "Enter the Void",
-    "Mulholland Drive",
-    "Fallen Angels",
-    "Lost in Translation",
-    "A Scanner Darkly",
-    "Waking Life",
-    "Air Doll",
-
-    // 02 · VERDES, TURQUESAS Y TONOS FRÍOS
-    "La Belle Verte",
-    "El Atlas de las Nubes",
-    "La forma del agua",
-    "The Lobster",
+[
+    "La acompañante",
+    "The Neon Demon",
+    "The Love Witch",
+    "La hermanastra fea",
+    "Poor Things",
+    "Black Swan",
+    "The Substance",
+    "Byzantium",
+    "Crimson Peak",
+    "Solo los amantes sobreviven",
+    "Abierto Hasta El Amanecer",
     "The Lure",
-    "The VVitch",
-    "Breathing In",
-    "Mārama",
-
-    // 03 · TIERRA, GRISES Y TONOS URBANOS
+    "El Quinto Elemento",
+    "Big Fish",
+    "El Imaginario del Doctor Parnassus",
+    "Don't Worry Darling",
+    "La favorita",
+    "La cura del bienestar",
+    "El laberinto del fauno",
     "Gummo",
     "Trainspotting",
     "Athena",
-    "La acompañante",
-    "Don't Worry Darling",
     "Being John Malkovich",
     "Holy Motors",
-    "La favorita",
-
-    // 04 · AMARILLOS, OCRES Y TONOS DORADOS
-    "El Quinto Elemento",
-    "Big Fish",
-    "Poor Things",
-    "El Imaginario del Doctor Parnassus",
-    "La hermanastra fea",
-    "La cura del bienestar",
-    "Abierto Hasta El Amanecer",
-    "The Love Witch",
-
-    // 05 · NARANJAS, ROJOS Y TONOS CÁLIDOS
-    "The Substance",
-    "Crimson Peak",
-    "Byzantium",
-    "Solo los amantes sobreviven",
-
-    // 06 · ROSAS, VIOLETAS Y CONTRASTES
-    "The Neon Demon",
-    "Black Swan",
     "Gaua",
-];
+    "La forma del agua",
+    "El Atlas de las Nubes",
+    "La Belle Verte",
+    "The Lobster",
+    "Breathing In",
+    "Mārama",
+    "The VVitch",
+    "Waking Life",
+    "A Scanner Darkly",
+    "Lost in Translation",
+    "Fallen Angels",
+    "Mulholland Drive",
+    "Enter the Void",
+    "Air Doll",
+    "Under The Skin",
+]
 
 /* =========================
    ESTADO DE LA CARTELERA
@@ -418,10 +407,13 @@ function iniciarFiltroGeneros() {
 
     let generoSeleccionado = "all";
 
+    
     function cerrarDesplegable() {
         contenedor.hidden = true;
+        dropdown.classList.remove("is-open");
         toggle.setAttribute("aria-expanded", "false");
     }
+
 
     function actualizarFiltro() {
         const idGenero = GENEROS_TMDB[generoSeleccionado];
@@ -449,12 +441,16 @@ function iniciarFiltroGeneros() {
         });
     }
 
-    toggle.addEventListener("click", () => {
-        const abrir = contenedor.hidden;
+    
+        toggle.addEventListener("click", () => {
+            const abrir = contenedor.hidden;
 
-        contenedor.hidden = !abrir;
-        toggle.setAttribute("aria-expanded", String(abrir));
-    });
+            contenedor.hidden = !abrir;
+            dropdown.classList.toggle("is-open", abrir);
+            toggle.setAttribute("aria-expanded", String(abrir));
+        });
+
+
 
     botones.forEach(boton => {
         boton.addEventListener("click", () => {
@@ -497,6 +493,175 @@ function iniciarFiltroGeneros() {
 
     return actualizarFiltro;
 }
+
+
+
+/* =========================
+   GRÁFICA · GÉNEROS FAVORITOS
+========================= */
+
+let graficaGenerosFavoritas = null;
+const nombresGenerosTMDB = new Map();
+
+
+async function cargarGenerosParaGrafica() {
+    try {
+        const respuesta = await pedirTMDB("/genre/movie/list");
+
+        respuesta.genres.forEach(genero => {
+            nombresGenerosTMDB.set(genero.id, genero.name);
+        });
+
+        actualizarGraficaFavoritas();
+    } catch (error) {
+        console.error(
+            "Error al cargar los géneros de la gráfica:",
+            error
+        );
+    }
+}
+
+
+function actualizarGraficaFavoritas() {
+    const canvas = document.querySelector("#favoritesGenreChart");
+    const contenedor = document.querySelector(".favorites-chart-container");
+    const mensajeVacio = document.querySelector("#favoritesChartEmpty");
+
+    if (!canvas || !contenedor || !mensajeVacio) return;
+
+    const idsFavoritos = obtenerFavoritos().map(String);
+
+    const favoritas = peliculasCargadas.filter(pelicula =>
+        idsFavoritos.includes(String(pelicula.id))
+    );
+
+    if (favoritas.length === 0) {
+        contenedor.hidden = true;
+        mensajeVacio.hidden = false;
+
+        graficaGenerosFavoritas?.destroy();
+        graficaGenerosFavoritas = null;
+
+        return;
+    }
+
+    if (nombresGenerosTMDB.size === 0) return;
+
+    const recuentoGeneros = new Map();
+
+    favoritas.forEach(pelicula => {
+        pelicula.generoIds.forEach(idGenero => {
+            const nombre = nombresGenerosTMDB.get(idGenero);
+
+            if (nombre) {
+                recuentoGeneros.set(
+                    nombre,
+                    (recuentoGeneros.get(nombre) || 0) + 1
+                );
+            }
+        });
+    });
+
+    const etiquetas = [...recuentoGeneros.keys()];
+    const cantidades = [...recuentoGeneros.values()];
+
+    mensajeVacio.hidden = true;
+    contenedor.hidden = false;
+
+  
+    contenedor.style.height =
+        `${Math.max(280, etiquetas.length * 36)}px`;
+
+    if (!graficaGenerosFavoritas) {
+        graficaGenerosFavoritas = new Chart(canvas, {
+            type: "bar",
+
+            data: {
+                labels: etiquetas,
+
+                datasets: [{
+                    label: "Películas",
+                    data: cantidades,
+
+                    backgroundColor: [
+                        "#718675",
+                        "#A87596",
+                        "#B89A5A",
+                        "#8A91B5",
+                        "#465B4B",
+                        "#D5DED0",
+                        "#986889",
+                        "#80658F"
+                    ],
+
+                    borderRadius: 6,
+                    borderSkipped: false,
+                    barThickness: 17,
+                    maxBarThickness: 20
+                }]
+            },
+
+            options: {
+                indexAxis: "y",
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: contexto =>
+                                ` ${contexto.parsed.x} películas`
+                        }
+                    }
+                },
+
+                scales: {
+                    x: {
+                        beginAtZero: true,
+
+                        ticks: {
+                            precision: 0,
+                            stepSize: 1
+                        },
+
+                        grid: {
+                            color: "rgba(113, 134, 117, 0.15)"},
+
+                        border: {display: false
+
+                        }
+                    },
+
+                    y: {
+                        grid: {display: false
+
+                        },
+
+                        border: {
+                            display: false
+                        },
+
+                        ticks: {
+                            padding: 12
+                        }
+                    }
+                }
+            }
+        });
+
+        return;
+    }
+
+    graficaGenerosFavoritas.data.labels = etiquetas;
+    graficaGenerosFavoritas.data.datasets[0].data = cantidades;
+
+    graficaGenerosFavoritas.update();
+} 
+
 
 /* =========================
    ACTUALIZAR FAVORITAS
@@ -615,7 +780,10 @@ botonFavoritas?.addEventListener("click", () => {
 
 window.addEventListener(
     "framewaveFavoritasActualizadas",
-    actualizarFavoritas
+    () => {
+        actualizarFavoritas();
+        actualizarGraficaFavoritas();
+    }
 );
 
 window.addEventListener("resize", () => {
@@ -651,6 +819,7 @@ botonVerTodas?.addEventListener("click", () => {
     );
 });
 
+
 /* =========================
    INICIALIZAR APLICACIÓN
 ========================= */
@@ -660,11 +829,7 @@ const actualizarFiltroGenero = iniciarFiltroGeneros();
 iniciarInterfaz({
     peliculasFrameWave,
     buscarPelicula,
-    abrirFicha,
-    cambiarIdioma: async idioma => {
-        establecerIdiomaTMDB(idioma);
-        await iniciar();
-    }
+    abrirFicha
 });
 
 /* =========================
@@ -716,8 +881,9 @@ export async function iniciar() {
     }
 
     actualizarFavoritas();
+    actualizarGraficaFavoritas();
 
-    // Mantener el filtro de la cartelera tras cambiar de idioma.
+    // Mantener el filtro de la cartelera.
     actualizarFiltroGenero?.();
 
     // Actualizar flechas y progreso del carrusel.
@@ -725,23 +891,16 @@ export async function iniciar() {
         rejilla.dispatchEvent(new Event("scroll"));
     });
 
-    // Si había un género seleccionado, refrescar sus tarjetas.
-    const generoActivo = document.querySelector(
-        ".genres-list a.is-selected"
-    );
-
-    if (generoActivo) {
-        const evento = new Event("click", {
-            bubbles: true,
-            cancelable: true
-        });
-
-        // No simulamos el clic, porque eso deseleccionaría el género.
-        // La selección se conserva y las películas se pueden volver a elegir.
-    }
 }
 
+
 iniciarPeliculasGeneros();
+
 iniciarAnimaciones();
+
 iniciar();
+
+cargarGenerosParaGrafica();
+
+actualizarGraficaFavoritas();
 
