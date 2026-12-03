@@ -9,15 +9,6 @@
    1. NAVEGACIÓN · ESTRUCTURA
 ======================================== */
 
-.navigation {
-    grid-area: nav;
-    position: relative;
-    display: flex;
-    align-items: center;
-    flex: 0 0 auto;
-    min-width: 0;
-}
-
 /* Botón de apertura */
 
 .navigation > .menu-button,

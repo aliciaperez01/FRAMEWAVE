@@ -539,9 +539,6 @@
    MODO CLARO
 ========================= */
 
-:root.light-mode .framewave-compact {
-    color: #70445F;
-}
 
 :root.light-mode .framewave-compact span {
     color: #718675;

@@ -1,9 +1,10 @@
+# Clave de TMDB: solo en local
+api_services/api.js
 
-js/config.example.js
-apikey.docx
-RESET prueba.docx
-Solo los amantes sobreviven.docx
-api.js
-~$apikey.docx
+# Documentos personales y temporales de Office
+*.docx
+~$*
 
-
+# Sistema
+.DS_Store
+Thumbs.db

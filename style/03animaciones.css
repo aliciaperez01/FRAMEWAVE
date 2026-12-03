@@ -23,15 +23,15 @@
         transparent 72%
     );
     opacity: 0.42;
-    filter: blur(8px);
+    filter: blur(12px);
     will-change: transform;
 }
 
 /* Ciruela · superior izquierda */
 .bubble-one {
     --color: var(--c-ciruela);
-    width: 390px;
-    height: 390px;
+    width: 260px;
+    height: 260px;
     top: 5%;
     left: -8%;
     opacity: 0.48;
@@ -41,8 +41,8 @@
 /* Malva · derecha */
 .bubble-two {
     --color: var(--c-malva);
-    width: 320px;
-    height: 320px;
+    width: 220px;
+    height: 220px;
     top: 25%;
     right: -6%;
     opacity: 0.38;
@@ -52,8 +52,8 @@
 /* Oro · centro */
 .bubble-three {
     --color: var(--c-oro);
-    width: 250px;
-    height: 250px;
+    width: 180px;
+    height: 180px;
     top: 48%;
     left: 15%;
     opacity: 0.27;
@@ -63,8 +63,8 @@
 /* Ciruela · zona inferior derecha */
 .bubble-four {
     --color: var(--c-ciruela);
-    width: 360px;
-    height: 360px;
+    width: 250px;
+    height: 250px;
     top: 62%;
     right: 8%;
     opacity: 0.42;
@@ -74,8 +74,8 @@
 /* Malva · inferior izquierda */
 .bubble-five {
     --color: var(--c-malva);
-    width: 230px;
-    height: 230px;
+    width: 160px;
+    height: 160px;
     top: 78%;
     left: 38%;
     opacity: 0.32;
@@ -85,8 +85,8 @@
 /* Ciruela · centro de la pantalla */
 .bubble-six {
     --color: var(--c-ciruela);
-    width: 300px;
-    height: 300px;
+    width: 210px;
+    height: 210px;
     top: 38%;
     left: 48%;
     opacity: 0.40;
@@ -133,39 +133,3 @@
     50%  { transform: translate(90px, -85px) scale(1.2); }
     100% { transform: translate(-75px, 75px) scale(1.05); }
 }
-
-
-
-    .page-bubble {
-        filter: blur(12px);
-    }
-
-    .bubble-one {
-        width: 260px;
-        height: 260px;
-    }
-
-    .bubble-two {
-        width: 220px;
-        height: 220px;
-    }
-
-    .bubble-three {
-        width: 180px;
-        height: 180px;
-    }
-
-    .bubble-four {
-        width: 250px;
-        height: 250px;
-    }
-
-    .bubble-five {
-        width: 160px;
-        height: 160px;
-    }
-
-    .bubble-six {
-        width: 210px;
-        height: 210px;
-    }
