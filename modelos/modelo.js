@@ -77,15 +77,6 @@ export default class Pelicula {
         // Identificadores necesarios para filtrar por género.
         card.dataset.genreIds = this.generoIds.join(",");
 
-        // Accesibilidad y navegación por teclado.
-        card.tabIndex = 0;
-        card.setAttribute("role", "button");
-
-        card.setAttribute(
-            "aria-label",
-            `Ver detalles de ${this.titulo}, ${this.anio}`
-        );
-
         // Póster.
         const img = document.createElement("img");
 
@@ -111,8 +102,20 @@ export default class Pelicula {
         }
 
         // Título.
+        // El título es el botón que abre la ficha (teclado y lector).
+        // Con ratón se puede pulsar en cualquier parte de la tarjeta.
         const titulo = document.createElement("h3");
-        titulo.textContent = this.titulo;
+        const abrir = document.createElement("button");
+
+        abrir.type = "button";
+        abrir.className = "card-open";
+        abrir.textContent = this.titulo;
+        abrir.setAttribute(
+            "aria-label",
+            `Ver detalles de ${this.titulo}, ${this.anio}`
+        );
+
+        titulo.append(abrir);
 
         // Botón de favoritos.
         const favorito = document.createElement("button");

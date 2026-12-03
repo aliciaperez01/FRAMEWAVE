@@ -75,6 +75,14 @@ export function actualizarGraficaFavoritas() {
     mensajeVacio.hidden = true;
     contenedor.hidden = false;
 
+    canvas.setAttribute(
+        "aria-label",
+        "Tus géneros favoritos: " +
+            etiquetas
+                .map((genero, i) => `${genero} ${cantidades[i]}`)
+                .join(", ")
+    );
+
   
     contenedor.style.height =
         `${Math.max(280, etiquetas.length * 36)}px`;
