@@ -41,36 +41,28 @@ export function mostrarGaleriaFotogramas(fotogramas, detalle) {
         "(min-width: 1024px)"
     ).matches;
 
-    let galeria = [...imagenes];
+    let galeria = imagenes;
 
     if (escritorio) {
-        const horizontales = galeria
-            .filter(imagen => {
-                const ancho = Number(imagen.width ?? 0);
-                const alto = Number(imagen.height ?? 0);
+        let primera = null;
+        let mayorArea = 0;
 
-                return (
-                    ancho > 0 &&
-                    alto > 0 &&
-                    ancho / alto >= 1.5
-                );
-            })
-            .sort((a, b) => {
-                const resolucionA =
-                    Number(a.width) * Number(a.height);
+        imagenes.forEach(imagen => {
+            const ancho = Number(imagen.width ?? 0);
+            const alto = Number(imagen.height ?? 0);
 
-                const resolucionB =
-                    Number(b.width) * Number(b.height);
+            if (ancho <= 0 || alto <= 0 || ancho / alto < 1.5) return;
 
-                return resolucionB - resolucionA;
-            });
+            if (ancho * alto > mayorArea) {
+                primera = imagen;
+                mayorArea = ancho * alto;
+            }
+        });
 
-        if (horizontales.length) {
-            const primera = horizontales[0];
-
+        if (primera) {
             galeria = [
                 primera,
-                ...galeria.filter(
+                ...imagenes.filter(
                     imagen => imagen.file_path !== primera.file_path
                 )
             ];
@@ -103,9 +95,6 @@ export function mostrarGaleriaFotogramas(fotogramas, detalle) {
         // Resolución adecuada para el marco de la ficha.
         const resolucion = escritorio ? "w1280" : "original";
 
-        movieDetailPoster.removeAttribute("srcset");
-        movieDetailPoster.removeAttribute("sizes");
-
         movieDetailPoster.src =
             urlImagenTMDB(fotograma.file_path, resolucion);
 
@@ -124,23 +113,15 @@ export function mostrarGaleriaFotogramas(fotogramas, detalle) {
         galleryCounter.hidden = !mostrarFlechas;
     }
 
-    galleryPrev.onclick = () => {
-        if (!galeria.length) return;
-
+    function moverFotograma(paso) {
         indiceFotograma =
-            (indiceFotograma - 1 + galeria.length) % galeria.length;
+            (indiceFotograma + paso + galeria.length) % galeria.length;
 
         mostrarFotograma();
-    };
+    }
 
-    galleryNext.onclick = () => {
-        if (!galeria.length) return;
-
-        indiceFotograma =
-            (indiceFotograma + 1) % galeria.length;
-
-        mostrarFotograma();
-    };
+    galleryPrev.onclick = () => moverFotograma(-1);
+    galleryNext.onclick = () => moverFotograma(1);
 
     mostrarFotograma();
 }

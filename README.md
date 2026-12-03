@@ -8,12 +8,14 @@
 * Consulta de información cinematográfica mediante la API de The Movie Database (TMDB).
 * Fichas de películas con sinopsis, puntuación, duración y director, cuando estos datos están disponibles.
 * Galería de fotogramas y acceso a tráileres cuando existen.
+* Mapa de los países de producción de cada película.
+* Gráfica con los géneros de tus películas favoritas.
 * Sistema de películas favoritas mediante `localStorage`.
 * Filtros por género.
 * Buscador de películas.
 * Interfaz adaptable a dispositivos móviles y escritorio.
-* Cambio entre español e inglés.
 * Modo claro y modo oscuro.
+* Accesible con teclado y lector de pantalla: la ficha se comporta como un diálogo y el foco vuelve a la tarjeta al cerrarla.
 
 ## Tecnologías utilizadas
 
@@ -25,7 +27,9 @@
 * API REST de TMDB.
 * `fetch` y funciones asíncronas con `async/await`.
 * `localStorage`.
-* Git y GitHub Pages.
+* [Leaflet](https://leafletjs.com/) 1.9.4 para el mapa.
+* [Chart.js](https://www.chartjs.org/) 4.6.2 para la gráfica.
+* Git, GitHub Actions y GitHub Pages.
 
 ## Estructura del proyecto
 
@@ -45,7 +49,13 @@ Para ejecutar el proyecto localmente necesitas un navegador moderno y un servido
 1. Clona el repositorio.
 2. Abre la carpeta del proyecto en Visual Studio Code.
 3. Ejecuta `index.html` mediante una extensión de servidor local, como Live Server.
-4. Comprueba que la configuración de TMDB está disponible en `api_services/api.js`.
+4. Crea el archivo `api_services/api.js` con tu clave de TMDB:
+
+   ```js
+   export const API_KEY = "tu clave";
+   ```
+
+   Este archivo no se sube al repositorio (está en `.gitignore`).
 
 ## API de películas
 
@@ -55,7 +65,9 @@ El uso de su API está sujeto a sus condiciones y atribución correspondientes.
 
 ## Publicación
 
-El proyecto está publicado mediante GitHub Pages.
+Publicado en [aliciaperez01.github.io/FRAMEWAVE](https://aliciaperez01.github.io/FRAMEWAVE/).
+
+Cada cambio que entra en `main` se publica con GitHub Actions (`.github/workflows/pages.yml`), que crea `api_services/api.js` a partir del secreto `TMDB_API_KEY` del repositorio.
 
 ## Autoría
 

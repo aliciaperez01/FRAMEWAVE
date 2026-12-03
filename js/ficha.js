@@ -6,7 +6,6 @@ import {
 
 import {
     alternarFavorito,
-    mostrarNotificacionFavoritos,
     pintarFavorito
 } from "./favoritos.js";
 
@@ -182,14 +181,8 @@ export async function abrirFicha(id) {
 
     if (movieDetailFavorite) {
         movieDetailFavorite.onclick = () => {
-            const seHaAñadido = alternarFavorito(id);
-
+            alternarFavorito(id);
             actualizarCorazon();
-
-            // Notificar únicamente cuando se añade
-            if (seHaAñadido) {
-                mostrarNotificacionFavoritos();
-            }
         };
     }
 
@@ -202,11 +195,13 @@ export async function abrirFicha(id) {
         scrollAnterior = window.scrollY;
         focoAnterior = document.activeElement;
 
-        document.body.style.position = "fixed";
-        document.body.style.top = `-${scrollAnterior}px`;
-        document.body.style.left = "0";
-        document.body.style.right = "0";
-        document.body.style.width = "100%";
+        Object.assign(document.body.style, {
+            position: "fixed",
+            top: `-${scrollAnterior}px`,
+            left: "0",
+            right: "0",
+            width: "100%"
+        });
     }
 
     movieDetailOverlay?.classList.add("is-open");
@@ -453,11 +448,13 @@ function cerrarFicha() {
     movieDetailOverlay?.classList.remove("is-open");
 
     // Restaurar los estilos originales del body.
-    document.body.style.position = "";
-    document.body.style.top = "";
-    document.body.style.left = "";
-    document.body.style.right = "";
-    document.body.style.width = "";
+    Object.assign(document.body.style, {
+        position: "",
+        top: "",
+        left: "",
+        right: "",
+        width: ""
+    });
 
     // Restaurar la posición de scroll.
     document.documentElement.style.scrollBehavior = "auto";

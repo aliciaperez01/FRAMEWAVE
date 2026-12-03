@@ -12,7 +12,7 @@ import { iniciarSeccionFavoritas } from "./seccionFavoritas.js";
 import { cargarGenerosParaGrafica, actualizarGraficaFavoritas } from "./graficaFavoritas.js";
 import { iniciarFiltroGeneros } from "./filtroGeneros.js";
 import { iniciarVentanaGeneros } from "./ventanaGeneros.js";
-import { iniciarInterfaz } from "./script.js";
+import { iniciarInterfaz } from "./interfaz.js";
 import { iniciarAnimaciones } from "./animaciones.js";
 
 

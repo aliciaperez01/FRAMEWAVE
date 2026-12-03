@@ -13,15 +13,18 @@ const LIMITE_HISTORIAL = 10;
    FAVORITOS
 ========================= */
 
-export function obtenerFavoritos() {
+// Lee una lista guardada; si está dañada, devuelve una vacía.
+function leerLista(clave, nombre) {
     try {
-        return JSON.parse(
-            localStorage.getItem(CLAVE_FAVORITOS) ?? "[]"
-        );
+        return JSON.parse(localStorage.getItem(clave) ?? "[]");
     } catch (error) {
-        console.error("Error al leer los favoritos:", error);
+        console.error(`Error al leer ${nombre}:`, error);
         return [];
     }
+}
+
+export function obtenerFavoritos() {
+    return leerLista(CLAVE_FAVORITOS, "los favoritos");
 }
 
 export function guardarFavoritos(favoritos) {
@@ -37,14 +40,7 @@ export function guardarFavoritos(favoritos) {
 ========================= */
 
 export function obtenerHistorialBusquedas() {
-    try {
-        return JSON.parse(
-            localStorage.getItem(CLAVE_HISTORIAL) ?? "[]"
-        );
-    } catch (error) {
-        console.error("Error al leer el historial:", error);
-        return [];
-    }
+    return leerLista(CLAVE_HISTORIAL, "el historial");
 }
 
 export function guardarBusqueda(titulo) {

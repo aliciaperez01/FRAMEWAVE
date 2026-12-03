@@ -69,14 +69,16 @@ export function iniciarVentanaGeneros() {
 
     let enlaceActivo = null;
 
+    function marcarEnlace(enlace, activo) {
+        enlace?.classList.toggle("is-selected", activo);
+        enlace?.setAttribute("aria-pressed", String(activo));
+    }
+
     function cerrarVentana(devolverFoco = true) {
         ventana.hidden = true;
         document.body.classList.remove("genre-window-open");
 
-        if (enlaceActivo) {
-            enlaceActivo.classList.remove("is-selected");
-            enlaceActivo.setAttribute("aria-pressed", "false");
-        }
+        marcarEnlace(enlaceActivo, false);
 
         const ultimoEnlace = enlaceActivo;
         enlaceActivo = null;
@@ -102,14 +104,10 @@ export function iniciarVentanaGeneros() {
 
         if (peliculas.length === 0) return;
 
-        if (enlaceActivo) {
-            enlaceActivo.classList.remove("is-selected");
-            enlaceActivo.setAttribute("aria-pressed", "false");
-        }
+        marcarEnlace(enlaceActivo, false);
 
         enlaceActivo = enlace;
-        enlaceActivo.classList.add("is-selected");
-        enlaceActivo.setAttribute("aria-pressed", "true");
+        marcarEnlace(enlaceActivo, true);
 
         titulo.textContent = genero;
         descripcion.textContent = contenido.descripcion;
