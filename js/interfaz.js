@@ -5,7 +5,7 @@
 ========================= */
 
 import { guardarBusqueda } from "./storage.js";
-import { SELECTOR_TARJETAS } from "./estado.js";
+import { SELECTOR_TARJETAS, peliculasCargadas } from "./estado.js";
 
 export function iniciarInterfaz({
     peliculasFrameWave,
@@ -44,18 +44,16 @@ export function iniciarInterfaz({
     const menuList =
         document.getElementById("menuList");
 
+    function cambiarMenu(abierto) {
+        menuList?.classList.toggle("is-open", abierto);
+        menuButton?.classList.toggle("is-open", abierto);
+        menuButton?.setAttribute("aria-expanded", String(abierto));
+    }
+
     menuButton?.addEventListener("click", () => {
         if (!menuList) return;
 
-        const abierto =
-            menuList.classList.toggle("is-open");
-
-        menuButton.classList.toggle("is-open", abierto);
-
-        menuButton.setAttribute(
-            "aria-expanded",
-            String(abierto)
-        );
+        cambiarMenu(!menuList.classList.contains("is-open"));
     });
 
 
@@ -72,9 +70,6 @@ export function iniciarInterfaz({
     const searchInput =
         document.getElementById("searchInput");
 
-    const searchMessage =
-        document.getElementById("searchMessage");
-
     const searchStatus =
         document.getElementById("searchStatus");
 
@@ -87,6 +82,11 @@ export function iniciarInterfaz({
         requestAnimationFrame(() => {
             searchStatus.textContent = texto;
         });
+    }
+
+    function cerrarBusqueda() {
+        searchForm?.classList.remove("is-open");
+        searchInput?.blur();
     }
 
     if (searchInput && searchForm) {
@@ -103,20 +103,19 @@ export function iniciarInterfaz({
                 .replace(/\s+/g, " ");
         }
 
+        function noEncontrada() {
+            searchInput.value = "";
+            searchInput.placeholder = "No está :(";
+            anunciarBusqueda("No está");
+        }
+
         searchInput.addEventListener("input", () => {
             searchInput.placeholder = placeholderOriginal;
-
-            searchMessage?.classList.remove("is-visible");
         });
 
         function alternarBusqueda() {
-            const abierta =
-                searchForm.classList.toggle("is-open");
-
-            if (abierta) {
+            if (searchForm.classList.toggle("is-open")) {
                 searchInput.focus();
-            } else {
-                searchMessage?.classList.remove("is-visible");
             }
         }
 
@@ -138,31 +137,25 @@ export function iniciarInterfaz({
                 );
 
             if (!peliculaEncontrada) {
-                searchInput.value = "";
-                searchInput.placeholder = "No está :(";
-                anunciarBusqueda("No está");
-
-                searchMessage?.classList.remove("is-visible");
+                noEncontrada();
                 return;
             }
 
             try {
+                // Si la cartelera ya la cargó, no se vuelve a pedir a TMDB.
                 const pelicula =
-                    await buscarPelicula(peliculaEncontrada);
+                    peliculasCargadas.find(
+                        cargada => cargada.tituloFrameWave === peliculaEncontrada
+                    ) ?? await buscarPelicula(peliculaEncontrada);
 
                 if (!pelicula) {
-                    searchInput.value = "";
-                    searchInput.placeholder = "No está :(";
-                    anunciarBusqueda("No está");
+                    noEncontrada();
                     return;
                 }
 
                 guardarBusqueda(peliculaEncontrada);
                 searchInput.value = "";
-
-                searchForm.classList.remove("is-open");
-                searchMessage?.classList.remove("is-visible");
-                searchInput.blur();
+                cerrarBusqueda();
 
                 await abrirFicha(pelicula.id);
 
@@ -189,9 +182,7 @@ export function iniciarInterfaz({
         // Evita abrir la ficha al pulsar el corazón de favoritos.
         if (event.target.closest("button:not(.card-open)")) return;
 
-        searchForm?.classList.remove("is-open");
-        searchMessage?.classList.remove("is-visible");
-        searchInput?.blur();
+        cerrarBusqueda();
 
         const id = card.dataset.id;
 
@@ -262,19 +253,9 @@ export function iniciarInterfaz({
         const numeroTarjetas = 4;
         const distancia = distanciaTarjeta * numeroTarjetas;
 
-        const maxScroll =
-            moviesGrid.scrollWidth - moviesGrid.clientWidth;
-
-        const destino = Math.max(
-            0,
-            Math.min(
-                moviesGrid.scrollLeft + distancia * direccion,
-                maxScroll
-            )
-        );
-
-        moviesGrid.scrollTo({
-            left: destino,
+        // El navegador ya limita el desplazamiento a los extremos.
+        moviesGrid.scrollBy({
+            left: distancia * direccion,
             behavior: "smooth"
         });
     }
@@ -324,16 +305,7 @@ export function iniciarInterfaz({
     ========================= */
 
     menuList?.querySelectorAll("a").forEach((link) => {
-        link.addEventListener("click", () => {
-            menuList.classList.remove("is-open");
-
-            menuButton?.classList.remove("is-open");
-
-            menuButton?.setAttribute(
-                "aria-expanded",
-                "false"
-            );
-        });
+        link.addEventListener("click", () => cambiarMenu(false));
     });
 
 }

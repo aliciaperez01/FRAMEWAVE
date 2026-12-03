@@ -5,7 +5,6 @@ import {
 
 import {
     alternarFavorito,
-    mostrarNotificacionFavoritos,
     pintarFavorito
 } from "../js/favoritos.js";
 
@@ -135,10 +134,6 @@ export default class Pelicula {
             const esFavorita = alternarFavorito(this.id);
 
             pintarFavorito(favorito, esFavorita, { titulo: this.titulo });
-
-            if (esFavorita) {
-                mostrarNotificacionFavoritos();
-            }
         });
 
         const fila = document.createElement("div");

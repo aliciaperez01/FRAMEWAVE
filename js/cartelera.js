@@ -1,4 +1,4 @@
-import Pelicula from "../modelos/modelo.js";
+import Pelicula from "../modelos/pelicula.js";
 import { pedirTMDB } from "../api_services/tmdb.js";
 import { peliculasFrameWave } from "./catalogo.js";
 import { peliculasCargadas } from "./estado.js";

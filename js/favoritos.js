@@ -46,7 +46,14 @@ export function alternarFavorito(id) {
         new Event("framewaveFavoritasActualizadas")
     );
 
-    return nuevosFavoritos.includes(idPelicula);
+    const esFavorita = nuevosFavoritos.includes(idPelicula);
+
+    // Avisar solo al añadir.
+    if (esFavorita) {
+        mostrarNotificacionFavoritos();
+    }
+
+    return esFavorita;
 }
 
 export function mostrarNotificacionFavoritos() {

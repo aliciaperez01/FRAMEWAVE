@@ -61,47 +61,24 @@ export function iniciarAnimaciones() {
         /* Movimiento del logo */
         if (!framewave) return;
 
-        let scale;
-        let vertical;
+        // El logo termina centrado en la navegación.
+        // Se reduce menos en móvil y tablet que en escritorio.
+        const reduccion = window.innerWidth <= 1023 ? 0.35 : 0.48;
+        const scale = 1 - progress * reduccion;
 
-        if (window.innerWidth <= 1023) {
-            // Móvil y tablet: el logo termina centrado en la navegación
-            scale = 1 - progress * 0.35;
+        const nav = document.querySelector(".navigation");
+        if (!nav) return;
 
-            const nav = document.querySelector(".navigation");
-            if (!nav) return;
+        const navRect = nav.getBoundingClientRect();
+        const centroNav = navRect.top + navRect.height / 2;
 
-            const navRect = nav.getBoundingClientRect();
-            const centroNav = navRect.top + navRect.height / 2;
+        const centroInicial =
+            window.innerHeight * 0.25 + framewave.offsetHeight / 2;
 
-            const centroInicial =
-                window.innerHeight * 0.25 + framewave.offsetHeight / 2;
+        const vertical = progress * (centroNav - centroInicial);
 
-            vertical = progress * (centroNav - centroInicial);
-
-            framewave.style.transform =
-                `translate(-50%, ${vertical}px) scale(${scale})`;
-
-            return;
-        }
-
-        
-    // Escritorio: el logo termina alineado con la navegación
-    scale = 1 - progress * 0.48;
-
-    const nav = document.querySelector(".navigation");
-    if (!nav) return;
-
-    const navRect = nav.getBoundingClientRect();
-    const centroNav = navRect.top + navRect.height / 2;
-
-    const centroInicial =
-        window.innerHeight * 0.25 + framewave.offsetHeight / 2;
-
-    vertical = progress * (centroNav - centroInicial);
-
-    framewave.style.transform =
-        `translate(-50%, ${vertical}px) scale(${scale})`;
+        framewave.style.transform =
+            `translate(-50%, ${vertical}px) scale(${scale})`;
     }
      let pendiente = false;
 
@@ -128,29 +105,22 @@ export function iniciarAnimaciones() {
     const revealElements =
         document.querySelectorAll(".reveal");
 
-    if ("IntersectionObserver" in window) {
+    const revealObserver =
+        new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("visible");
+                        revealObserver.unobserve(entry.target);
+                    }
+                });
+            },
+            { threshold: 0.2 }
+        );
 
-        const revealObserver =
-            new IntersectionObserver(
-                (entries) => {
-                    entries.forEach((entry) => {
-                        if (entry.isIntersecting) {
-                            entry.target.classList.add("visible");
-                            revealObserver.unobserve(entry.target);
-                        }
-                    });
-                },
-                { threshold: 0.2 }
-            );
-
-        revealElements.forEach((element) => {
-            revealObserver.observe(element);
-        });
-    } else {
-        revealElements.forEach((element) => {
-            element.classList.add("visible");
-        });
-    }
+    revealElements.forEach((element) => {
+        revealObserver.observe(element);
+    });
 
 
     /* =========================
